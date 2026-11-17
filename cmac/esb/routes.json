@@ -1,0 +1,18 @@
+{
+  "consumidores": {
+    "fenix-key-demo": {"id": "CON01-FENIX", "nombre": "Canal de Asesores de Negocios (Fénix)", "roles": ["ASESOR", "ANALISTA", "COMITE", "ADMIN"]},
+    "app-key-demo": {"id": "CON02-APP", "nombre": "Caja Piura App (Canal Digital Cliente)", "roles": ["CLIENTE"]},
+    "bot-key-demo": {"id": "CON03-RICHI", "nombre": "Asistente virtual RICHI", "roles": ["CLIENTE"]},
+    "consola-key-demo": {"id": "CON04-CONSOLA", "nombre": "Observatorio de Arquitectura", "roles": ["ADMIN"]}
+  },
+  "rutas": {
+    "solicitudes": {"id": "R01", "servicio": "SRV01", "roles": ["ASESOR", "ANALISTA", "COMITE", "ADMIN", "CLIENTE"]},
+    "clientes": {"id": "R02", "servicio": "SRV02", "roles": ["ASESOR", "ANALISTA", "COMITE", "ADMIN", "CLIENTE"]},
+    "riesgo": {"id": "R03", "servicio": "SRV03", "roles": ["ASESOR", "ANALISTA", "COMITE", "ADMIN"]},
+    "productos": {"id": "R04", "servicio": "SRV04", "roles": ["*"], "publicas": ["GET /productos", "GET /productos/{c}", "POST /productos/simular"]},
+    "cuentas": {"id": "R04", "servicio": "SRV04", "roles": ["ASESOR", "ADMIN", "CLIENTE"]},
+    "desembolsos": {"id": "R05", "servicio": "SRV05", "roles": ["ASESOR", "COMITE", "ADMIN", "CLIENTE"]},
+    "notificaciones": {"id": "R06", "servicio": "SRV06", "roles": ["ASESOR", "ADMIN", "CLIENTE"]}
+  },
+  "limites": {"login": [8, 60], "publico": [60, 60], "autenticado": [150, 60]}
+}

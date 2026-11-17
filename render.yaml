@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: cmac-piura-soa
+    runtime: docker
+    plan: free
+    healthCheckPath: /esb/v1/health
+    envVars:
+      - key: DEMO_MODE
+        value: "true"
+      - key: GATEWAY_HOST
+        value: 0.0.0.0
+      - key: JWT_SECRET
+        generateValue: true

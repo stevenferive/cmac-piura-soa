@@ -1,0 +1,36 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /home/claude/work/cajapiura-soa-apf3
+plugins: platformdirs-4.13.5, anyio-4.15.1
+collecting ... collected 27 items
+
+tests/test_e2e.py::test_01_login_ok_y_envelope PASSED                    [  3%]
+tests/test_e2e.py::test_02_login_invalido_mensaje_generico PASSED        [  7%]
+tests/test_e2e.py::test_03_cliente_no_entra_a_fenix_ni_asesor_a_app PASSED [ 11%]
+tests/test_e2e.py::test_04_sin_token_401_y_sin_apikey_401 PASSED         [ 14%]
+tests/test_e2e.py::test_05_rbac_gateway_cliente_no_ve_riesgo PASSED      [ 18%]
+tests/test_e2e.py::test_06_jwt_manipulado_rechazado PASSED               [ 22%]
+tests/test_e2e.py::test_07_producto_publico_reutilizado_por_ambos_canales PASSED [ 25%]
+tests/test_e2e.py::test_08_simulador_cuota PASSED                        [ 29%]
+tests/test_e2e.py::test_09_con01_registra_solicitud_aprobada_automatica PASSED [ 33%]
+tests/test_e2e.py::test_10_con02_formato_app_transformado_por_esb PASSED [ 37%]
+tests/test_e2e.py::test_11_cliente_no_habilitado_422 PASSED              [ 40%]
+tests/test_e2e.py::test_12_cliente_no_puede_pedir_a_nombre_de_otro PASSED [ 44%]
+tests/test_e2e.py::test_13_idempotencia_no_duplica PASSED                [ 48%]
+tests/test_e2e.py::test_14_validacion_de_entrada PASSED                  [ 51%]
+tests/test_e2e.py::test_15_dni_cifrado_en_bd_y_enmascarado_en_api PASSED [ 55%]
+tests/test_e2e.py::test_16_revelar_datos_exige_stepup_y_se_audita PASSED [ 59%]
+tests/test_e2e.py::test_17_cliente_solo_ve_sus_datos PASSED              [ 62%]
+tests/test_e2e.py::test_18_saldo_via_core_legado_soap PASSED             [ 66%]
+tests/test_e2e.py::test_19_cliente_no_consulta_cuenta_ajena PASSED       [ 70%]
+tests/test_e2e.py::test_20_desembolso_sin_stepup_403 PASSED              [ 74%]
+tests/test_e2e.py::test_21_desembolso_con_token_digital_registra_en_core PASSED [ 77%]
+tests/test_e2e.py::test_22_caida_del_core_cola_y_reintento_sin_duplicar PASSED [ 81%]
+tests/test_e2e.py::test_23_registro_cliente_guarda_en_bd_cifrado PASSED  [ 85%]
+tests/test_e2e.py::test_24_refresh_rotativo PASSED                       [ 88%]
+tests/test_e2e.py::test_25_auditoria_con_cadena_de_hashes_integra PASSED [ 92%]
+tests/test_e2e.py::test_26_admin_solo_admin PASSED                       [ 96%]
+tests/test_e2e.py::test_27_bloqueo_por_intentos_fallidos PASSED          [100%]
+
+============================= 27 passed in 17.51s ==============================

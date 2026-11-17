@@ -1,0 +1,7 @@
+services:
+  cmac-soa:
+    build: .
+    ports: ["8000:8000"]        # solo el gateway se publica; 8001 (servicios) y 9000 (core) quedan internos
+    environment:
+      - DEMO_MODE=true
+    volumes: ["./data:/app/data"]
