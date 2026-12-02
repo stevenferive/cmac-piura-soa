@@ -1,0 +1,20 @@
+esb:
+  nombre: "ESB-CMAC (mediación ligera, prototipo académico)"
+  transporte: inproc            # en local también puede ser http://127.0.0.1:8000/api/v1
+consumidores:
+  CON01: { nombre: "Canal de Asesores de Negocios (Fénix)", api_key: "con01-demo-key", canal_por_defecto: "ASESOR" }
+  CON02: { nombre: "Canal Digital del Cliente (Caja Piura App)", api_key: "con02-demo-key", canal_por_defecto: "DIGITAL" }
+rutas:
+  - { id: R01, prefijo: solicitudes,  servicio: SRV01, destino: /solicitudes,
+      metodos: { CON01: [GET, POST, PATCH], CON02: [GET, POST] },
+      transformaciones: { CON02: [solicitud_digital_a_canonico, filtrar_por_cliente], CON01: [completar_origen_canal] } }
+  - { id: R02, prefijo: clientes,     servicio: SRV02, destino: /clientes,
+      metodos: { CON01: [GET, POST], CON02: [GET] }, transformaciones: { CON02: [filtrar_por_cliente] } }
+  - { id: R03, prefijo: riesgo,       servicio: SRV03, destino: /riesgo,
+      metodos: { CON01: [GET, POST], CON02: [] }, transformaciones: {} }
+  - { id: R04, prefijo: productos,    servicio: SRV04, destino: /productos,
+      metodos: { CON01: [GET, POST], CON02: [GET, POST] }, transformaciones: {} }
+  - { id: R05, prefijo: desembolsos,  servicio: SRV05, destino: /desembolsos,
+      metodos: { CON01: [GET, POST], CON02: [GET] }, transformaciones: { CON02: [filtrar_por_cliente] } }
+  - { id: R06, prefijo: notificaciones, servicio: SRV06, destino: /notificaciones,
+      metodos: { CON01: [GET, POST], CON02: [GET] }, transformaciones: { CON02: [filtrar_por_cliente] } }

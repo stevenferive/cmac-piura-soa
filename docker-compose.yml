@@ -1,7 +1,16 @@
+# Entorno completo local: PostgreSQL + ESB/servicios + portales.   Uso: docker compose up --build
 services:
-  cmac-soa:
+  db:
+    image: postgres:16-alpine
+    environment: { POSTGRES_USER: cmac, POSTGRES_PASSWORD: cmac_demo, POSTGRES_DB: cmac_soa }
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U cmac -d cmac_soa"], interval: 5s, timeout: 3s, retries: 10 }
+  soa:
     build: .
-    ports: ["8000:8000"]        # solo el gateway se publica; 8001 (servicios) y 9000 (core) quedan internos
+    depends_on: { db: { condition: service_healthy } }
     environment:
-      - DEMO_MODE=true
-    volumes: ["./data:/app/data"]
+      DATABASE_URL: postgresql://cmac:cmac_demo@db:5432/cmac_soa
+      SOA_JWT_SECRET: ${SOA_JWT_SECRET:-cambia-este-secreto-en-tu-.env}
+      SOA_CORS_ORIGINS: http://localhost:8000,http://127.0.0.1:8000
+    ports: ["8000:8000"]
+volumes: { pgdata: {} }

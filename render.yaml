@@ -1,13 +1,17 @@
+# Blueprint de Render (Infrastructure as Code). En Render: New + > Blueprint > elegir el repositorio.
+databases:
+  - name: cmac-soa-db
+    plan: free
+    databaseName: cmac_soa
+    user: cmac
 services:
   - type: web
-    name: cmac-piura-soa
+    name: cmac-soa
     runtime: docker
+    dockerfilePath: ./Dockerfile
     plan: free
-    healthCheckPath: /esb/v1/health
+    healthCheckPath: /health
     envVars:
-      - key: DEMO_MODE
-        value: "true"
-      - key: GATEWAY_HOST
-        value: 0.0.0.0
-      - key: JWT_SECRET
-        generateValue: true
+      - { key: DATABASE_URL, fromDatabase: { name: cmac-soa-db, property: connectionString } }
+      - { key: SOA_JWT_SECRET, generateValue: true }
+      - { key: SOA_CORS_ORIGINS, value: "https://localhost,capacitor://localhost" }

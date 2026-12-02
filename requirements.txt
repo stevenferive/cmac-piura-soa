@@ -1,9 +1,0 @@
-fastapi>=0.110
-uvicorn[standard]>=0.29
-httpx>=0.27
-PyJWT>=2.8
-cryptography>=42
-pytest>=8
-# Opcional (verificación facial real con OpenCV). Sin esto el módulo corre en modo SIMULADO:
-opencv-python-headless>=4.9,<5  # 4.x incluye los clasificadores Haar; 5.x no
-numpy>=1.26

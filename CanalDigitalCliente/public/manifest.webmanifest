@@ -1,0 +1,2 @@
+{"name":"Mi Caja · Canal Digital (prototipo)","short_name":"Mi Caja","description":"Canal digital del socio (CON02) - prototipo académico SOA con datos ficticios","lang":"es","start_url":".","scope":".","display":"standalone","orientation":"portrait","background_color":"#f1ecdf","theme_color":"#1c2a25",
+"icons":[{"src":"img/icono-192.png","sizes":"192x192","type":"image/png","purpose":"any"},{"src":"img/icono-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}
