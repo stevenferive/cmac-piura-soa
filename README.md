@@ -23,15 +23,17 @@ Abra `/asesores/` y `/app/`, entre con un usuario de demostración (botones en l
 * Límite de tasa, bloqueo de intentos de login, CORS por lista blanca, cabeceras de seguridad, CSP en los portales.
 * Base de datos con dos motores: SQLite (por defecto) y PostgreSQL (`DATABASE_URL`).
 * Dockerfile, `docker-compose.yml` (con PostgreSQL) y `render.yaml`.
-* 36 pruebas automáticas (`pytest`), evidencia de flujo 23/23 y benchmark regenerados.
+* Registro de cuenta con política de contraseña, pantallas de Seguridad y de Base de datos (solo lectura, claves enmascaradas), eventos de acceso (`LOGIN_*`, `ACCESO_DENEGADO`, `USUARIO_REGISTRADO`).
+* Paleta azul/celeste propia, página de inicio en `/`, carga de 150 solicitudes (`scripts/cargar_datos_demo.py`), respaldo (`scripts/backup.py`) y workflow para compilar el APK en GitHub.
+* 44 pruebas automáticas (`pytest`), evidencia de flujo 23/23 y benchmark regenerados.
 
 ## Verificado y no verificado (honestidad ante todo)
 | Elemento | Estado |
 |---|---|
-| ESB, servicios, auth, auditoría, legado, portales, PWA | **Verificado**: pytest 36/36, flujo 23/23, Playwright (escritorio y Pixel 7 emulado) sin errores de consola |
+| ESB, servicios, auth, auditoría, legado, portales, PWA | **Verificado**: pytest 44/44, flujo 23/23, Playwright (escritorio y Pixel 7 emulado) sin errores de consola |
 | PostgreSQL (`DATABASE_URL`) | Código escrito; **no probado** (no había servidor PostgreSQL en el entorno de desarrollo) |
 | Docker / docker-compose / Render | Archivos escritos; **no construidos ni desplegados** aquí |
 | APK Android (Capacitor) | Proyecto configurado; **no compilado** (sin Android SDK). La PWA sí está verificada |
 | Informe y PPT (`docs/`) | Son de la versión anterior: aún declaran como pendientes cosas que ya se cerraron (ver GUIA, sección 7) |
 
-Guía completa: `docs/GUIA_Implementacion_Despliegue_Integracion.md` · Alineación a normas: `docs/ALINEACION_ISO.md`.
+**Para correr y demostrar en su PC: `docs/GUIA_LOCAL_PC.md`** · Despliegue: `docs/GUIA_Implementacion_Despliegue_Integracion.md` · Alineación a normas: `docs/ALINEACION_ISO.md`.

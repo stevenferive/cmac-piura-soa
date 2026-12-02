@@ -42,3 +42,17 @@ class Limitador:
         if len(q) >= self.max: return False
         q.append(ahora); return True
     def reiniciar(self): self.h.clear()
+
+import re
+POLITICA = {"minimo": 10, "maximo": 64, "reglas": ["Mínimo 10 caracteres", "Al menos una mayúscula", "Al menos una minúscula", "Al menos un número", "Al menos un símbolo", "No debe contener el nombre de usuario"]}
+def validar_politica(clave, usuario=""):
+    """Devuelve la lista de reglas incumplidas (vacia = clave aceptable). La clave nunca se registra, solo su longitud."""
+    e = []
+    if len(clave) < POLITICA["minimo"]: e.append("Mínimo 10 caracteres")
+    if len(clave) > POLITICA["maximo"]: e.append("Máximo 64 caracteres")
+    if not re.search(r"[A-Z]", clave): e.append("Al menos una mayúscula")
+    if not re.search(r"[a-z]", clave): e.append("Al menos una minúscula")
+    if not re.search(r"\d", clave): e.append("Al menos un número")
+    if not re.search(r"[^A-Za-z0-9]", clave): e.append("Al menos un símbolo")
+    if usuario and len(usuario) >= 4 and usuario.lower() in clave.lower(): e.append("No debe contener el nombre de usuario")
+    return e

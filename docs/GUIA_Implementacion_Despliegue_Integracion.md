@@ -15,7 +15,7 @@ Los tres proyectos se conectan así: **los dos canales solo llaman al ESB por HT
 
 ## 2. Implementar en local (Windows/Mac/Linux)
 1. Instale Python 3.11+ (y Node 20+ solo si generará el APK).
-2. `cd ServiciosSOA && pip install -r requirements.txt && pytest tests -q` → debe decir **36 passed**.
+2. `cd ServiciosSOA && pip install -r requirements.txt && pytest tests -q` → debe decir **44 passed**.
 3. `uvicorn main:app --port 8000`.
 4. `python scripts/evidencia_flujo.py http://127.0.0.1:8000 local` → **23/23**; `python scripts/benchmark.py http://127.0.0.1:8000 50` regenera `evidencias/benchmark_local.json`.
 5. Variables útiles: `SOA_JWT_SECRET` (obligatoria en producción), `SOA_DB_PATH`, `DATABASE_URL`, `SOA_CORS_ORIGINS`, `SOA_RATE_LIMIT` (por minuto, 0 = sin límite), `SOA_RESET=1` (re-siembra).

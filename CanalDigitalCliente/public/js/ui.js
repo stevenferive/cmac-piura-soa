@@ -1,5 +1,6 @@
 /* Utilidades de interfaz. Todo el DOM se construye con textContent (nunca innerHTML con datos): previene XSS. */
 export function h(tag, attrs = {}, ...hijos) {
+  if (Array.isArray(attrs) || (attrs && attrs.nodeType) || typeof attrs === "string") { hijos.unshift(attrs); attrs = {}; }   // h("tbody", filas) = hijos sin atributos
   const e = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs || {})) {
     if (v === null || v === undefined || v === false) continue;
@@ -28,4 +29,14 @@ export function barras(datos, { ancho = 420, alto = 22, clase = "" } = {}) {
     const y = 2 + i * (alto + 8), w = Math.max(2, (W - etq) * v / max);
     s.append(svg("text", { x: 0, y: y + alto - 6, class: "bt" }, n), svg("rect", { x: etq, y, width: w, height: alto, class: "bb" }), svg("text", { x: etq + w + 6, y: y + alto - 6, class: "bv" }, String(v)));
   }); return s;
+}
+/* Evaluacion de la politica de clave en vivo (espejo de la regla del servidor; el servidor es quien decide). */
+export const REGLAS = [["Mínimo 10 caracteres", (c) => c.length >= 10], ["Al menos una mayúscula", (c) => /[A-Z]/.test(c)], ["Al menos una minúscula", (c) => /[a-z]/.test(c)], ["Al menos un número", (c) => /\d/.test(c)], ["Al menos un símbolo", (c) => /[^A-Za-z0-9]/.test(c)]];
+export function medidorClave(input, { usuario = () => "" } = {}) {
+  const lista = h("ul", { class: "reglas", "aria-live": "polite" }, REGLAS.map(([t]) => h("li", {}, t))), cont = h("div", { class: "contador" }, "0 caracteres"), barra = h("i"), fuerza = h("div", { class: "fuerza" }, barra);
+  const pintar = () => { const c = input.value; let ok = 0;
+    REGLAS.forEach(([, f], i) => { const v = f(c); lista.children[i].className = v ? "ok" : ""; if (v) ok++; });
+    cont.textContent = c.length + (c.length === 1 ? " carácter" : " caracteres"); barra.className = ok >= 5 ? "f" : ok >= 3 ? "m" : ""; barra.style.width = (ok / 5 * 100) + "%"; };
+  input.addEventListener("input", pintar); pintar();
+  return h("div", {}, cont, fuerza, lista);
 }

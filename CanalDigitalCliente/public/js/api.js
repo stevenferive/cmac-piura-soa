@@ -1,5 +1,6 @@
 /* Cliente del ESB. UNICO punto de salida de la aplicacion: toda peticion lleva X-Api-Key (identidad de la app)
    y Authorization: Bearer <JWT> (identidad del usuario). Cada llamada se publica en la bitacora de integracion. */
+const SERVIDOR_APK = "https://cmac-soa-6h6e.onrender.com";
 const KEYS = { CON01: "con01-demo-key", CON02: "con02-demo-key" };
 export class ClienteESB {
   constructor(consumidor, almacen = sessionStorage) {
@@ -8,7 +9,7 @@ export class ClienteESB {
   }
   get base() {
     let b = ""; try { b = localStorage.getItem("soa.base") || ""; } catch {}
-    if (!b && window.Capacitor) b = "http://10.0.2.2:8000";           // emulador Android -> equipo anfitrion
+    if (!b && window.Capacitor) b = SERVIDOR_APK;                    // la app instalada no tiene "mismo origen": usa el servidor publicado (cambiable en Ajustes)
     return b.replace(/\/$/, "");
   }
   set base(v) { try { localStorage.setItem("soa.base", v.trim()); } catch {} }

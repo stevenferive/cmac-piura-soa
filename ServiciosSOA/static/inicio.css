@@ -1,0 +1,8 @@
+:root{--papel:#e9f0f7;--hoja:#f8fbfe;--tinta:#0f2747;--tinta2:#4a617c;--linea:#b5c8dc;--acento:#0b63b8;--celeste:#27a6dd}
+*{box-sizing:border-box}body{margin:0;background:var(--papel);color:var(--tinta);font:16px/1.5 system-ui,"Segoe UI",Roboto,Arial,sans-serif}
+main{max-width:860px;margin:0 auto;padding:7vh 1.2rem 3rem}.etq{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--tinta2);margin:0}
+h1{font:600 2.2rem "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;margin:.2rem 0 .6rem;border-bottom:3px solid var(--celeste);padding-bottom:.4rem}
+.lema{font:italic 1.05rem Georgia,serif;color:var(--tinta2);max-width:60ch}
+.rejilla{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:.8rem;margin:1.6rem 0}
+.rejilla a{display:block;background:var(--hoja);border:1px solid var(--linea);border-left:4px solid var(--acento);padding:.8rem 1rem;text-decoration:none;color:inherit}.rejilla a:hover{border-left-color:var(--celeste);background:#fff}
+.rejilla b{display:block}.rejilla span{font-size:.85rem;color:var(--tinta2)}.pie{font-size:.85rem;color:var(--tinta2)}

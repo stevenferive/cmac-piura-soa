@@ -127,3 +127,41 @@ def test_socio_solo_ve_sus_notificaciones_y_desembolsos(client, tok):
     assert any(n["solicitud_id"] == sid for n in n1) and not any(n["solicitud_id"] == sid for n in n2) and all(n["clienteId"] == "CLI-0001" for n in n1)
     d1 = client.get(E + "/desembolsos", headers=tok["socio1"]).json()["data"]; d2 = client.get(E + "/desembolsos", headers=tok["socio2"]).json()["data"]
     assert any(d["solicitud_id"] == sid for d in d1) and not any(d["solicitud_id"] == sid for d in d2)
+# ---------- registro, politica de clave, usuarios, permisos y explorador de BD ----------
+def test_politica_publica(client):
+    r = client.get(E + "/auth/politica", headers={"X-Api-Key": K2}); assert r.status_code == 200 and r.json()["data"]["minimo"] == 10
+def test_clave_debil_rechazada_y_registrada(client, tok):
+    r = client.post(E + "/auth/registro", json={"dni": "41000003", "clave": "abc"}, headers={"X-Api-Key": K2}); d = r.json()["data"]
+    assert r.status_code == 422 and "Mínimo 10 caracteres" in d["incumple"] and "Al menos una mayúscula" in d["incumple"]
+    ev = client.get(E + "/auditoria/eventos?limit=300", headers=tok["auditor"]).json()["data"]
+    e = next(x for x in ev if x["evento"] == "REGISTRO_RECHAZADO"); assert '"longitudClave": 3' in e["detalle"] and '"abc"' not in e["detalle"]
+def test_registro_y_login_de_socio_nuevo(client, tok):
+    r = client.post(E + "/auth/registro", json={"dni": "41000003", "clave": "Chira#Agro2026"}, headers={"X-Api-Key": K2}); assert r.status_code == 201
+    assert client.post(E + "/auth/registro", json={"dni": "41000003", "clave": "Chira#Agro2026"}, headers={"X-Api-Key": K2}).status_code == 409
+    l = client.post(E + "/auth/login", json={"usuario": "41000003", "clave": "Chira#Agro2026"}, headers={"X-Api-Key": K2}); assert l.status_code == 200 and l.json()["data"]["usuario"]["clienteId"] == "CLI-0003"
+    ev = client.get(E + "/auditoria/eventos?limit=300", headers=tok["auditor"]).json()["data"]
+    reg = next(x for x in ev if x["evento"] == "USUARIO_REGISTRADO" and x["entidad_id"] == "41000003"); assert '"longitudClave": 14' in reg["detalle"] and "Chira#Agro2026" not in reg["detalle"]
+def test_registro_dni_inexistente_y_canal_equivocado(client):
+    assert client.post(E + "/auth/registro", json={"dni": "99999999", "clave": "Valida#Clave1"}, headers={"X-Api-Key": K2}).status_code == 404
+    assert client.post(E + "/auth/registro", json={"dni": "41000006", "clave": "Valida#Clave1"}, headers={"X-Api-Key": K1}).status_code == 403
+def test_admin_crea_usuario_y_lo_desactiva(client, tok):
+    r = client.post(E + "/admin/usuarios", json={"usuario": "asesor2", "clave": "Mesa#Piura2026", "nombre": "Asesor Dos", "rol": "asesor"}, headers=tok["admin"]); assert r.status_code == 201
+    assert client.post(E + "/admin/usuarios", json={"usuario": "asesor3", "clave": "corta", "nombre": "X", "rol": "asesor"}, headers=tok["admin"]).status_code == 422
+    assert client.post(E + "/admin/usuarios", json={"usuario": "asesor4", "clave": "Mesa#Piura2027", "nombre": "X", "rol": "admin"}, headers=tok["admin"]).status_code == 422
+    assert client.post(E + "/admin/usuarios", json={"usuario": "asesor5", "clave": "Mesa#Piura2028", "nombre": "X", "rol": "asesor"}, headers=tok["asesor"]).status_code == 403
+    assert client.post(E + "/auth/login", json={"usuario": "asesor2", "clave": "Mesa#Piura2026"}, headers={"X-Api-Key": K1}).status_code == 200
+    assert client.post(E + "/admin/usuarios/asesor2/estado", json={"activo": False}, headers=tok["admin"]).status_code == 200
+    assert client.post(E + "/auth/login", json={"usuario": "asesor2", "clave": "Mesa#Piura2026"}, headers={"X-Api-Key": K1}).status_code == 401
+def test_listado_usuarios_sin_hash(client, tok):
+    d = client.get(E + "/admin/usuarios", headers=tok["auditor"]).json()["data"]; assert any(u["usuario"] == "asesor1" and u["accesosOk"] >= 1 for u in d)
+    assert all("clave_hash" not in u and u["algoritmo"] == "PBKDF2-SHA256" for u in d)
+    assert client.get(E + "/admin/usuarios", headers=tok["asesor"]).status_code == 403
+def test_explorador_bd_enmascara_hash(client, tok):
+    d = client.get(E + "/admin/bd/resumen", headers=tok["admin"]).json()["data"]; assert d["motor"] in ("sqlite", "postgresql") and len(d["dominios"]) == 3
+    seg = next(t for dom in d["dominios"] for t in dom["tablas"] if t["tabla"] == "seg_usuarios"); assert seg["filas"] >= 7 and all("••••" in f["clave_hash"] for f in seg["ultimas"])
+    assert client.get(E + "/admin/bd/resumen", headers=tok["socio1"]).status_code == 403
+def test_permisos_y_eventos_de_denegacion(client, tok):
+    client.post(E + "/riesgo/evaluaciones", json={"clienteId": "CLI-0001", "monto": 1, "cuota": 1}, headers=tok["socio1"])
+    ev = client.get(E + "/auditoria/eventos?limit=300", headers=tok["auditor"]).json()["data"]
+    den = next(e for e in ev if e["evento"] == "ACCESO_DENEGADO" and e["usuario"] == "41000001"); assert "riesgo" in den["entidad_id"] and "POST" in den["detalle"]
+    p = client.get(E + "/admin/permisos", headers=tok["auditor"]).json()["data"]; assert any(f["ruta"].endswith("/riesgo") and f["socio"] == [] for f in p)

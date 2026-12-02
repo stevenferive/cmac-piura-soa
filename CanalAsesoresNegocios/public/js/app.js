@@ -1,5 +1,5 @@
 import { ClienteESB } from "./api.js";
-import { h, soles, fecha, sello, limpiar, aviso, barras } from "./ui.js";
+import { h, soles, fecha, sello, limpiar, aviso, barras, medidorClave } from "./ui.js";
 import { montarBitacora } from "./bitacora.js";
 const api = new ClienteESB("CON01");
 const raiz = document.getElementById("raiz");
@@ -23,7 +23,8 @@ function pantallaAcceso() {
 }
 /* ---------- marco ---------- */
 const NAV = [["#/solicitudes", "Bandeja de solicitudes", ["asesor", "auditor", "admin"]], ["#/nueva", "Nueva solicitud", ["asesor", "admin"]], ["#/socios", "Socios y legado", ["asesor", "auditor", "admin"]],
-  ["#/catalogo", "Catálogo de servicios", ["asesor", "auditor", "admin"]], ["#/auditoria", "Auditoría y KPI", ["auditor", "admin"]]];
+  ["#/catalogo", "Catálogo de servicios", ["asesor", "auditor", "admin"]], ["#/auditoria", "Auditoría y KPI", ["auditor", "admin"]],
+  ["#/seguridad", "Seguridad y accesos", ["auditor", "admin"]], ["#/basedatos", "Base de datos", ["auditor", "admin"]]];
 function marco() {
   limpiar(raiz); vista = h("main", { class: "vista", id: "vista", tabindex: "-1" }); const pie = h("footer", { class: "pie", "aria-label": "Bitácora de integración" });
   const nav = h("nav", { class: "riel", "aria-label": "Principal" }, h("div", { class: "tit" }, "Operación"), NAV.filter(n => puede(...n[2])).map(([href, t]) => h("a", { href, dataset: { href } }, t)),
@@ -39,7 +40,7 @@ async function render() {
   const [, ruta = "solicitudes", id] = (location.hash || "#/solicitudes").split("/");
   document.querySelectorAll(".riel a[data-href]").forEach(a => a.dataset.href === "#/" + ruta ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   limpiar(vista).append(h("p", { class: "vacio" }, "Cargando…"));
-  const mapa = { solicitudes: id ? detalle : bandeja, nueva, socios: id ? socio : socios, catalogo, auditoria };
+  const mapa = { solicitudes: id ? detalle : bandeja, nueva, socios: id ? socio : socios, catalogo, auditoria, seguridad, basedatos };
   try { await (mapa[ruta] || bandeja)(id); } catch (e) { limpiar(vista).append(h("p", { class: "error-linea" }, "Error inesperado: " + e.message)); }
 }
 const cab = (t, sub, ...acc) => h("header", {}, h("div", {}, h("h1", {}, t), sub ? h("p", {}, sub) : null), h("div", { class: "acciones" }, acc));
@@ -131,6 +132,35 @@ async function auditoria() {
     h("div", { class: "dos" }, h("section", { class: "hoja" }, h("h2", {}, "Peticiones por servicio"), barras(par(k.porServicio))), h("section", { class: "hoja" }, h("h2", {}, "Solicitudes por estado"), barras(par(k.solicitudesPorEstado), { clase: "v" }))), falla,
     h("section", { class: "hoja" }, h("h2", {}, "Eventos de negocio (quién hizo qué)"), h("table", {}, h("thead", {}, h("tr", {}, ["Fecha", "Evento", "Usuario", "Entidad", "Correlación"].map(t => h("th", {}, t)))), h("tbody", ev.data.slice(0, 15).map(e => h("tr", {}, h("td", {}, fecha(e.creado)), h("td", {}, e.evento), h("td", {}, e.usuario || "—"), h("td", { class: "n" }, e.entidad_id), h("td", { class: "n" }, e.correlacion || "—")))))),
     h("section", { class: "hoja" }, h("h2", {}, "Trazas técnicas del ESB (incluye rechazos 401/403)"), h("table", {}, h("thead", {}, h("tr", {}, ["Fecha", "Consumidor", "Operación", "Servicio", "HTTP", "ms"].map(t => h("th", {}, t)))), h("tbody", tr.data.slice(0, 20).map(t => h("tr", {}, h("td", {}, fecha(t.creado)), h("td", {}, t.consumidor), h("td", { class: "n" }, `${t.metodo} ${t.ruta.replace("/esb/v1", "")}`), h("td", {}, t.servicio), h("td", { class: "n" }, t.estado), h("td", { class: "n" }, t.latencia_ms)))))));
+}
+
+/* ---------- seguridad y accesos ---------- */
+const SI = (a) => a.length ? h("span", { class: "si" }, a.join(" · ")) : h("span", { class: "no" }, "—");
+async function seguridad() {
+  const [us, pe, ev, po] = await Promise.all([api.get("/admin/usuarios"), api.get("/admin/permisos"), api.get("/auditoria/eventos?limit=200"), api.get("/auth/politica")]);
+  if (!us.ok) return limpiar(vista).append(h("p", { class: "error-linea" }, errMsg(us)));
+  const accesos = ev.data.filter(e => /^(LOGIN|ACCESO|USUARIO|REGISTRO)/.test(e.evento)).slice(0, 25), det = (e) => { try { const d = JSON.parse(e.detalle || "{}"); return Object.entries(d).map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(", ") : v}`).join(" · "); } catch { return ""; } };
+  const f = { usuario: h("input", { id: "nu", autocomplete: "off", placeholder: "ej. asesor.piura" }), nombre: h("input", { id: "nn", placeholder: "Nombre completo" }), clave: h("input", { id: "nc", type: "password", autocomplete: "new-password" }), rol: h("select", { id: "nr" }, h("option", { value: "asesor" }, "asesor"), h("option", { value: "auditor" }, "auditor")) }, msg = h("p", { class: "error-linea", role: "alert" });
+  const crear = puede("admin") ? h("section", { class: "hoja" }, h("h2", {}, "Crear usuario interno"), h("div", { class: "campos" }, h("div", {}, h("label", { for: "nu" }, "Usuario"), f.usuario), h("div", {}, h("label", { for: "nn" }, "Nombre"), f.nombre), h("div", {}, h("label", { for: "nr" }, "Rol"), f.rol), h("div", {}, h("label", { for: "nc" }, "Clave"), f.clave, medidorClave(f.clave))),
+    h("button", { class: "btn ac", type: "button", onclick: async () => { msg.textContent = ""; const r = await api.post("/admin/usuarios", { usuario: f.usuario.value.trim(), nombre: f.nombre.value.trim(), clave: f.clave.value, rol: f.rol.value });
+      if (r.ok) { aviso("Usuario creado: " + r.data.usuario); render(); } else msg.textContent = errMsg(r) + (r.data.incumple ? ": " + r.data.incumple.join(", ") : ""); } }, "Crear usuario"), msg) : null;
+  limpiar(vista).append(cab("Seguridad y accesos", "Quién tiene cuenta, con qué permisos y qué pasó al entrar. Las claves se guardan solo como hash (PBKDF2-SHA256); aquí nunca se ven.", h("button", { class: "btn sec", type: "button", onclick: render }, "Actualizar")),
+    h("section", { class: "hoja" }, h("h2", {}, "Política de contraseña"), h("p", {}, "Se valida en el servidor. Del intento solo se registra la longitud, nunca la clave."), h("ul", { class: "reglas" }, po.data.reglas.map(r => h("li", { class: "ok" }, r)))),
+    h("section", { class: "hoja" }, h("h2", {}, `Cuentas (${us.data.length})`), h("table", {}, h("thead", {}, h("tr", {}, ["Usuario", "Nombre", "Rol", "Canal", "Algoritmo", "Último acceso", "OK", "Fallidos", "Estado"].map((t, i) => h("th", { class: i > 5 && i < 8 ? "n" : "" }, t)))),
+      h("tbody", us.data.map(u => h("tr", {}, h("td", { class: "n" }, u.usuario), h("td", {}, u.nombre), h("td", {}, h("span", { class: "insignia" }, u.rol)), h("td", {}, u.canal), h("td", { class: "mono-celda" }, `${u.algoritmo} · ${u.iteraciones} it.`), h("td", {}, u.ultimoAcceso ? fecha(u.ultimoAcceso) : "—"), h("td", { class: "n" }, u.accesosOk), h("td", { class: "n" }, u.intentosFallidos),
+        h("td", {}, sello(u.activo ? "ACTIVO" : "SUSPENDIDO"), puede("admin") && u.usuario !== api.usuario.usuario ? h("button", { class: "mini", type: "button", onclick: async () => { const r = await api.post(`/admin/usuarios/${u.usuario}/estado`, { activo: !u.activo }); aviso(r.ok ? (u.activo ? "Cuenta desactivada" : "Cuenta activada") : errMsg(r), r.ok ? "info" : "error"); render(); } }, u.activo ? "Desactivar" : "Activar") : null)))))), crear,
+    h("section", { class: "hoja" }, h("h2", {}, "Matriz de permisos por rol"), h("p", {}, "Métodos HTTP permitidos por ruta del ESB (se aplican en el gateway)."), h("table", { class: "matriz" }, h("thead", {}, h("tr", {}, ["Ruta", "Servicio", "asesor", "auditor", "admin", "socio"].map(t => h("th", {}, t)))),
+      h("tbody", pe.data.map(r => h("tr", {}, h("td", { class: "n" }, r.ruta), h("td", {}, r.servicio), h("td", {}, SI(r.asesor)), h("td", {}, SI(r.auditor)), h("td", {}, SI(r.admin)), h("td", {}, SI(r.socio))))))),
+    h("section", { class: "hoja" }, h("h2", {}, "Accesos y cambios recientes"), h("table", {}, h("thead", {}, h("tr", {}, ["Fecha", "Evento", "Usuario", "Detalle"].map(t => h("th", {}, t)))),
+      h("tbody", accesos.map(e => h("tr", {}, h("td", {}, fecha(e.creado)), h("td", {}, e.evento), h("td", { class: "n" }, e.usuario || "—"), h("td", { class: "mono-celda" }, det(e))))))));
+}
+/* ---------- explorador de base de datos ---------- */
+async function basedatos() {
+  const r = await api.get("/admin/bd/resumen"); if (!r.ok) return limpiar(vista).append(h("p", { class: "error-linea" }, errMsg(r)));
+  const celda = (v) => v === null || v === undefined ? "—" : String(v).length > 60 ? String(v).slice(0, 60) + "…" : String(v);
+  limpiar(vista).append(cab("Base de datos", `Motor: ${r.data.motor}. Solo lectura. Una base física, separada en tres dominios lógicos por prefijo de tabla.`, h("button", { class: "btn sec", type: "button", onclick: render }, "Actualizar")),
+    ...r.data.dominios.map(d => h("section", { class: "grupo" }, h("h2", {}, d.dominio), h("p", {}, d.descripcion), d.tablas.map(t => { const cols = t.ultimas[0] ? Object.keys(t.ultimas[0]) : [];
+      return h("details", { class: "tabla" }, h("summary", {}, t.tabla, h("span", {}, t.filas + " filas")), h("div", { class: "interior" }, t.ultimas.length ? h("table", {}, h("thead", {}, h("tr", {}, cols.map(c => h("th", {}, c)))), h("tbody", t.ultimas.map(f => h("tr", {}, cols.map(c => h("td", { class: "mono-celda" }, celda(f[c])))))) ) : h("p", { class: "vacio" }, "Sin filas."))); }))));
 }
 addEventListener("hashchange", () => api.token && render());
 render();

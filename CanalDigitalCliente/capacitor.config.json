@@ -1,3 +1,3 @@
 {"appId":"edu.utp.soa.micaja","appName":"Mi Caja","webDir":"public",
- "server":{"androidScheme":"http","cleartext":true},
+ "server":{"androidScheme":"https"},
  "android":{"allowMixedContent":false}}

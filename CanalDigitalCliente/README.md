@@ -13,13 +13,16 @@ Solo habla con el ESB (`/esb/v1`) usando *API key de aplicación + JWT de usuari
 ## Probar sin Android (verificado)
 Con el backend corriendo: abrir `http://127.0.0.1:8000/app/` (en Chrome: F12 → modo móvil). Instalable como PWA desde el menú del navegador.
 
-## Generar el APK (NO verificado en el entorno de desarrollo: requiere Android Studio)
+## Generar el APK (NO verificado en el entorno de desarrollo)
+**Opción A, sin instalar nada (recomendada):** en GitHub, pestaña **Actions → "Compilar APK (Mi Caja)" → Run workflow**. Al terminar, descargue el artefacto `mi-caja-debug-apk` (contiene `app-debug.apk`) y cópielo al celular.
+**Opción B, en su PC con Android Studio:**
 ```bash
 cd CanalDigitalCliente
 npm install
-npx cap add android          # crea la carpeta android/ (una sola vez)
+npx cap add android
 npx cap sync android
 npx cap open android         # Android Studio: Build > Build APK(s)
 ```
-* Emulador contra el backend local: URL del servidor `http://10.0.2.2:8000` (ya es el valor por defecto dentro de la app).
-* Backend en Render (HTTPS): cambiar en `capacitor.config.json` `androidScheme` a `https`, quitar `cleartext`, y escribir la URL de Render en *Ajustes → Servidor*. Agregar `https://localhost` a `SOA_CORS_ORIGINS`.
+* La app instalada usa por defecto el servidor publicado (constante `SERVIDOR_APK` en `public/js/api.js`) y se cambia en *Ajustes → Servidor*.
+* Contra su PC (emulador): *Ajustes → Servidor* = `http://10.0.2.2:8000`; para HTTP en claro cambie `androidScheme` a `http` y agregue `"cleartext": true` en `server`.
+* El origen de la app Android (`https://localhost`) ya está permitido en CORS.

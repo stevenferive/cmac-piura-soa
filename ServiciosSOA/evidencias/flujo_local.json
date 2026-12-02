@@ -1,7 +1,7 @@
 {
   "base": "http://127.0.0.1:8010",
   "etiqueta": "local",
-  "fecha": "2026-12-02T15:06:32",
+  "fecha": "2026-12-02T18:42:29",
   "pasos": [
     {
       "n": 1,
@@ -9,10 +9,10 @@
       "operacion": "Simular crédito (SRV04), canal asesor",
       "peticion": "POST /esb/v1/productos/simulaciones",
       "http": 200,
-      "ms": 29,
+      "ms": 40,
       "esperado": 200,
       "ok_esperado": true,
-      "correlationId": "COR-FCC976E623",
+      "correlationId": "COR-F1F86EA664",
       "servicio": "SRV04",
       "transformaciones": [],
       "respuesta": {
@@ -31,10 +31,10 @@
       "operacion": "Simular el mismo crédito (SRV04), canal digital",
       "peticion": "POST /esb/v1/productos/simulaciones",
       "http": 200,
-      "ms": 21,
+      "ms": 20,
       "esperado": 200,
       "ok_esperado": true,
-      "correlationId": "COR-1F3B2F7993",
+      "correlationId": "COR-F49D176F4B",
       "servicio": "SRV04",
       "transformaciones": [],
       "respuesta": {
@@ -53,10 +53,10 @@
       "operacion": "Registrar solicitud (SRV01 orquesta SRV02, SRV04, SRV03, SRV06)",
       "peticion": "POST /esb/v1/solicitudes",
       "http": 201,
-      "ms": 45,
+      "ms": 56,
       "esperado": 201,
       "ok_esperado": true,
-      "correlationId": "COR-5C56494CBF",
+      "correlationId": "COR-F9C5774F18",
       "servicio": "SRV01",
       "transformaciones": [
         "completar_origen_canal"
@@ -76,7 +76,7 @@
         "motivo": "Aprobación automática por política de riesgo",
         "score": 780,
         "ratioCuotaIngreso": 0.2113,
-        "creado": "2026-12-02T15:06:32",
+        "creado": "2026-12-02T18:42:28",
         "evaluacionId": "EVA-000001"
       }
     },
@@ -86,10 +86,10 @@
       "operacion": "Registrar solicitud en formato de la app (ESB → canónico)",
       "peticion": "POST /esb/v1/solicitudes",
       "http": 201,
-      "ms": 42,
+      "ms": 55,
       "esperado": 201,
       "ok_esperado": true,
-      "correlationId": "COR-F5EE4C3DF0",
+      "correlationId": "COR-A49355A594",
       "servicio": "SRV01",
       "transformaciones": [
         "solicitud_digital_a_canonico",
@@ -110,7 +110,7 @@
         "motivo": "Requiere decisión del comité de créditos",
         "score": 720,
         "ratioCuotaIngreso": 0.3455,
-        "creado": "2026-12-02T15:06:32",
+        "creado": "2026-12-02T18:42:28",
         "evaluacionId": "EVA-000002"
       }
     },
@@ -120,10 +120,10 @@
       "operacion": "Comité aprueba la solicitud en comité",
       "peticion": "PATCH /esb/v1/solicitudes/SOL-000002/estado",
       "http": 200,
-      "ms": 40,
+      "ms": 39,
       "esperado": 200,
       "ok_esperado": true,
-      "correlationId": "COR-79EBF91D3A",
+      "correlationId": "COR-52EC3DF5A3",
       "servicio": "SRV01",
       "transformaciones": [
         "completar_origen_canal"
@@ -143,7 +143,7 @@
         "motivo": "Aprobado por comité",
         "score": 720,
         "ratioCuotaIngreso": 0.3455,
-        "creado": "2026-12-02T15:06:32"
+        "creado": "2026-12-02T18:42:28"
       }
     },
     {
@@ -152,10 +152,10 @@
       "operacion": "Desembolsar (SRV05 → SRV01 → SRV06)",
       "peticion": "POST /esb/v1/desembolsos",
       "http": 201,
-      "ms": 48,
+      "ms": 50,
       "esperado": 201,
       "ok_esperado": true,
-      "correlationId": "COR-8292EC87DB",
+      "correlationId": "COR-2C26730F91",
       "servicio": "SRV05",
       "transformaciones": [],
       "respuesta": {
@@ -164,7 +164,7 @@
         "monto": 30000.0,
         "cuentaDestino": "AHO-0012345",
         "estado": "EJECUTADO",
-        "operacion": "OP-BD317E0F"
+        "operacion": "OP-6568521E"
       }
     },
     {
@@ -173,10 +173,10 @@
       "operacion": "Consultar solicitud final",
       "peticion": "GET /esb/v1/solicitudes/SOL-000002",
       "http": 200,
-      "ms": 25,
+      "ms": 20,
       "esperado": 200,
       "ok_esperado": true,
-      "correlationId": "COR-CB6F652A99",
+      "correlationId": "COR-170B7EEF27",
       "servicio": "SRV01",
       "transformaciones": [
         "completar_origen_canal"
@@ -196,7 +196,7 @@
         "motivo": "Desembolso DES-000001",
         "score": 720,
         "ratioCuotaIngreso": 0.3455,
-        "creado": "2026-12-02T15:06:32"
+        "creado": "2026-12-02T18:42:28"
       }
     },
     {
@@ -205,10 +205,10 @@
       "operacion": "Mis solicitudes (filtro del ESB por cliente)",
       "peticion": "GET /esb/v1/solicitudes",
       "http": 200,
-      "ms": 28,
+      "ms": 30,
       "esperado": 200,
       "ok_esperado": true,
-      "correlationId": "COR-8964C5F829",
+      "correlationId": "COR-22CB5AD28A",
       "servicio": "SRV01",
       "transformaciones": [
         "solicitud_digital_a_canonico",
@@ -230,7 +230,7 @@
           "motivo": "Desembolso DES-000001",
           "score": 720,
           "ratioCuotaIngreso": 0.3455,
-          "creado": "2026-12-02T15:06:32"
+          "creado": "2026-12-02T18:42:28"
         }
       ]
     },
@@ -240,10 +240,10 @@
       "operacion": "Consultar la solicitud de OTRO cliente por id",
       "peticion": "GET /esb/v1/solicitudes/SOL-000001",
       "http": 404,
-      "ms": 18,
+      "ms": 19,
       "esperado": 404,
       "ok_esperado": true,
-      "correlationId": "COR-A2475FF265",
+      "correlationId": "COR-14DFDDD458",
       "servicio": "SRV01",
       "transformaciones": [
         "solicitud_digital_a_canonico",
@@ -259,10 +259,10 @@
       "operacion": "Cliente suspendido y con mora (regla SRV02)",
       "peticion": "POST /esb/v1/solicitudes",
       "http": 422,
-      "ms": 23,
+      "ms": 22,
       "esperado": 422,
       "ok_esperado": true,
-      "correlationId": "COR-76D65C4B78",
+      "correlationId": "COR-17F3252E7C",
       "servicio": "SRV01",
       "transformaciones": [
         "completar_origen_canal"
@@ -283,10 +283,10 @@
       "operacion": "Riesgo alto: ingreso bajo frente a la cuota (regla SRV03)",
       "peticion": "POST /esb/v1/solicitudes",
       "http": 201,
-      "ms": 42,
+      "ms": 50,
       "esperado": 201,
       "ok_esperado": true,
-      "correlationId": "COR-9325648A4C",
+      "correlationId": "COR-BD28EDB40C",
       "servicio": "SRV01",
       "transformaciones": [
         "completar_origen_canal"
@@ -306,7 +306,7 @@
         "motivo": "Riesgo alto: score o capacidad de pago insuficientes",
         "score": 531,
         "ratioCuotaIngreso": 0.7498,
-        "creado": "2026-12-02T15:06:32",
+        "creado": "2026-12-02T18:42:29",
         "evaluacionId": "EVA-000003"
       }
     },
@@ -316,10 +316,10 @@
       "operacion": "Aprobar una solicitud RECHAZADA (transición inválida)",
       "peticion": "PATCH /esb/v1/solicitudes/SOL-000003/estado",
       "http": 409,
-      "ms": 23,
+      "ms": 22,
       "esperado": 409,
       "ok_esperado": true,
-      "correlationId": "COR-EB82AD2125",
+      "correlationId": "COR-56CF01394B",
       "servicio": "SRV01",
       "transformaciones": [
         "completar_origen_canal"
@@ -334,10 +334,10 @@
       "operacion": "CON02 intenta evaluar riesgo (sin permiso)",
       "peticion": "POST /esb/v1/riesgo/evaluaciones",
       "http": 403,
-      "ms": 14,
+      "ms": 25,
       "esperado": 403,
       "ok_esperado": true,
-      "correlationId": "COR-AB3F638AC7",
+      "correlationId": "COR-7E62C260CD",
       "servicio": "SRV03",
       "transformaciones": null,
       "respuesta": {
@@ -350,10 +350,10 @@
       "operacion": "CON02 intenta crear un cliente (sin permiso)",
       "peticion": "POST /esb/v1/clientes",
       "http": 403,
-      "ms": 28,
+      "ms": 21,
       "esperado": 403,
       "ok_esperado": true,
-      "correlationId": "COR-60FA61179D",
+      "correlationId": "COR-0246EEB485",
       "servicio": "SRV02",
       "transformaciones": null,
       "respuesta": {
@@ -366,10 +366,10 @@
       "operacion": "Petición sin API key",
       "peticion": "GET /esb/v1/solicitudes",
       "http": 401,
-      "ms": 23,
+      "ms": 21,
       "esperado": 401,
       "ok_esperado": true,
-      "correlationId": "COR-75E1735FFB",
+      "correlationId": "COR-5677513EE8",
       "servicio": null,
       "transformaciones": null,
       "respuesta": {
@@ -382,10 +382,10 @@
       "operacion": "API key válida pero sin token de usuario",
       "peticion": "GET /esb/v1/solicitudes",
       "http": 401,
-      "ms": 27,
+      "ms": 21,
       "esperado": 401,
       "ok_esperado": true,
-      "correlationId": "COR-AD3DE33E46",
+      "correlationId": "COR-A1A1CAACC0",
       "servicio": null,
       "transformaciones": null,
       "respuesta": {
@@ -398,10 +398,10 @@
       "operacion": "Asesor intenta leer la auditoría (requiere rol auditor)",
       "peticion": "GET /esb/v1/auditoria/trazas",
       "http": 403,
-      "ms": 25,
+      "ms": 23,
       "esperado": 403,
       "ok_esperado": true,
-      "correlationId": "COR-AD07E91C0C",
+      "correlationId": "COR-97379AEED7",
       "servicio": null,
       "transformaciones": null,
       "respuesta": {
@@ -414,10 +414,10 @@
       "operacion": "Auditor intenta registrar una solicitud (solo lectura)",
       "peticion": "POST /esb/v1/solicitudes",
       "http": 403,
-      "ms": 26,
+      "ms": 23,
       "esperado": 403,
       "ok_esperado": true,
-      "correlationId": "COR-FADC42CFF3",
+      "correlationId": "COR-FCC31C65A8",
       "servicio": "SRV01",
       "transformaciones": null,
       "respuesta": {
@@ -430,10 +430,10 @@
       "operacion": "Posición del socio en el core LEGADO (JSON→SOAP/XML→JSON)",
       "peticion": "GET /esb/v1/legado/posicion/41000001",
       "http": 200,
-      "ms": 20,
+      "ms": 23,
       "esperado": 200,
       "ok_esperado": true,
-      "correlationId": "COR-34A1D9CFED",
+      "correlationId": "COR-95D2D44947",
       "servicio": "LEG01",
       "transformaciones": [
         "json→soap",
@@ -459,10 +459,10 @@
       "operacion": "Socio consulta el legado de OTRO DNI",
       "peticion": "GET /esb/v1/legado/posicion/41000001",
       "http": 404,
-      "ms": 24,
+      "ms": 18,
       "esperado": 404,
       "ok_esperado": true,
-      "correlationId": "COR-41EF78ED26",
+      "correlationId": "COR-CE227C2C69",
       "servicio": "LEG01",
       "transformaciones": [
         "json→soap",
@@ -478,7 +478,7 @@
       "operacion": "Admin inyecta 1 falla en el legado",
       "peticion": "POST /esb/v1/admin/legado/falla",
       "http": 200,
-      "ms": 16,
+      "ms": 24,
       "esperado": 200,
       "ok_esperado": true,
       "correlationId": null,
@@ -494,10 +494,10 @@
       "operacion": "Consulta al legado con falla: reintento automático",
       "peticion": "GET /esb/v1/legado/posicion/41000002",
       "http": 200,
-      "ms": 79,
+      "ms": 78,
       "esperado": 200,
       "ok_esperado": true,
-      "correlationId": "COR-1BDE0F63EF",
+      "correlationId": "COR-9BD8418CA2",
       "servicio": "LEG01",
       "transformaciones": [
         "json→soap",
@@ -523,10 +523,10 @@
       "operacion": "Catálogo/registro de servicios",
       "peticion": "GET /esb/v1/catalogo",
       "http": 200,
-      "ms": 12,
+      "ms": 13,
       "esperado": 200,
       "ok_esperado": true,
-      "correlationId": "COR-BA34A49458",
+      "correlationId": "COR-829E27E4B7",
       "servicio": null,
       "transformaciones": null,
       "respuesta": [
@@ -675,425 +675,485 @@
   "trazas_esb": [
     {
       "id": 25,
-      "correlacion": "COR-1BDE0F63EF",
+      "correlacion": "COR-9BD8418CA2",
       "consumidor": "CON01",
       "metodo": "GET",
       "ruta": "/esb/v1/legado/posicion/41000002",
       "servicio": "LEG01",
       "estado": 200,
-      "latencia_ms": 57.0,
-      "creado": "2026-12-02T15:06:32",
+      "latencia_ms": 58.6,
+      "creado": "2026-12-02T18:42:29",
       "usuario": "asesor1"
     },
     {
       "id": 24,
-      "correlacion": "COR-4FD329BD4A",
+      "correlacion": "COR-F757989138",
       "consumidor": "CON01",
       "metodo": "POST",
       "ruta": "/esb/v1/auth/login",
       "servicio": "AUTH",
       "estado": 200,
       "latencia_ms": 0.0,
-      "creado": "2026-12-02T15:06:32",
+      "creado": "2026-12-02T18:42:29",
       "usuario": "admin1"
     },
     {
       "id": 23,
-      "correlacion": "COR-41EF78ED26",
+      "correlacion": "COR-CE227C2C69",
       "consumidor": "CON02",
       "metodo": "GET",
       "ruta": "/esb/v1/legado/posicion/41000001",
       "servicio": "LEG01",
       "estado": 404,
       "latencia_ms": 0.0,
-      "creado": "2026-12-02T15:06:32",
+      "creado": "2026-12-02T18:42:29",
       "usuario": "41000002"
     },
     {
       "id": 22,
-      "correlacion": "COR-34A1D9CFED",
+      "correlacion": "COR-95D2D44947",
       "consumidor": "CON01",
       "metodo": "GET",
       "ruta": "/esb/v1/legado/posicion/41000001",
       "servicio": "LEG01",
       "estado": 200,
-      "latencia_ms": 4.0,
-      "creado": "2026-12-02T15:06:32",
+      "latencia_ms": 3.4,
+      "creado": "2026-12-02T18:42:29",
       "usuario": "asesor1"
     },
     {
       "id": 21,
-      "correlacion": "COR-FADC42CFF3",
+      "correlacion": "COR-FCC31C65A8",
       "consumidor": "CON01",
       "metodo": "POST",
       "ruta": "/esb/v1/solicitudes",
       "servicio": "SRV01",
       "estado": 403,
       "latencia_ms": 0.0,
-      "creado": "2026-12-02T15:06:32",
+      "creado": "2026-12-02T18:42:29",
       "usuario": "auditor1"
     },
     {
       "id": 20,
-      "correlacion": "COR-0867F25B53",
+      "correlacion": "COR-138993A557",
       "consumidor": "CON01",
       "metodo": "POST",
       "ruta": "/esb/v1/auth/login",
       "servicio": "AUTH",
       "estado": 200,
       "latencia_ms": 0.0,
-      "creado": "2026-12-02T15:06:32",
+      "creado": "2026-12-02T18:42:29",
       "usuario": "auditor1"
     },
     {
       "id": 19,
-      "correlacion": "COR-AD07E91C0C",
+      "correlacion": "COR-97379AEED7",
       "consumidor": "CON01",
       "metodo": "GET",
       "ruta": "/esb/v1/auditoria/trazas",
       "servicio": "-",
       "estado": 403,
       "latencia_ms": 0.0,
-      "creado": "2026-12-02T15:06:32",
+      "creado": "2026-12-02T18:42:29",
       "usuario": "asesor1"
     },
     {
       "id": 18,
-      "correlacion": "COR-AD3DE33E46",
+      "correlacion": "COR-A1A1CAACC0",
       "consumidor": "CON01",
       "metodo": "GET",
       "ruta": "/esb/v1/solicitudes",
       "servicio": "-",
       "estado": 401,
       "latencia_ms": 0.0,
-      "creado": "2026-12-02T15:06:32",
+      "creado": "2026-12-02T18:42:29",
       "usuario": null
     },
     {
       "id": 17,
-      "correlacion": "COR-75E1735FFB",
+      "correlacion": "COR-5677513EE8",
       "consumidor": "?",
       "metodo": "GET",
       "ruta": "/esb/v1/solicitudes",
       "servicio": "-",
       "estado": 401,
       "latencia_ms": 0.0,
-      "creado": "2026-12-02T15:06:32",
+      "creado": "2026-12-02T18:42:29",
       "usuario": null
     },
     {
       "id": 16,
-      "correlacion": "COR-60FA61179D",
+      "correlacion": "COR-0246EEB485",
       "consumidor": "CON02",
       "metodo": "POST",
       "ruta": "/esb/v1/clientes",
       "servicio": "SRV02",
       "estado": 403,
       "latencia_ms": 0.0,
-      "creado": "2026-12-02T15:06:32",
+      "creado": "2026-12-02T18:42:29",
       "usuario": "41000002"
     },
     {
       "id": 15,
-      "correlacion": "COR-AB3F638AC7",
+      "correlacion": "COR-7E62C260CD",
       "consumidor": "CON02",
       "metodo": "POST",
       "ruta": "/esb/v1/riesgo/evaluaciones",
       "servicio": "SRV03",
       "estado": 403,
       "latencia_ms": 0.0,
-      "creado": "2026-12-02T15:06:32",
+      "creado": "2026-12-02T18:42:29",
       "usuario": "41000002"
     },
     {
       "id": 14,
-      "correlacion": "COR-EB82AD2125",
+      "correlacion": "COR-56CF01394B",
       "consumidor": "CON01",
       "metodo": "PATCH",
       "ruta": "/esb/v1/solicitudes/SOL-000003/estado",
       "servicio": "SRV01",
       "estado": 409,
-      "latencia_ms": 3.0,
-      "creado": "2026-12-02T15:06:32",
+      "latencia_ms": 2.9,
+      "creado": "2026-12-02T18:42:29",
       "usuario": "asesor1"
     },
     {
       "id": 13,
-      "correlacion": "COR-9325648A4C",
+      "correlacion": "COR-BD28EDB40C",
       "consumidor": "CON01",
       "metodo": "POST",
       "ruta": "/esb/v1/solicitudes",
       "servicio": "SRV01",
       "estado": 201,
-      "latencia_ms": 24.6,
-      "creado": "2026-12-02T15:06:32",
+      "latencia_ms": 33.5,
+      "creado": "2026-12-02T18:42:29",
       "usuario": "asesor1"
     },
     {
       "id": 12,
-      "correlacion": "COR-76D65C4B78",
+      "correlacion": "COR-17F3252E7C",
       "consumidor": "CON01",
       "metodo": "POST",
       "ruta": "/esb/v1/solicitudes",
       "servicio": "SRV01",
       "estado": 422,
-      "latencia_ms": 2.8,
-      "creado": "2026-12-02T15:06:32",
+      "latencia_ms": 4.2,
+      "creado": "2026-12-02T18:42:29",
       "usuario": "asesor1"
     },
     {
       "id": 11,
-      "correlacion": "COR-A2475FF265",
+      "correlacion": "COR-14DFDDD458",
       "consumidor": "CON02",
       "metodo": "GET",
       "ruta": "/esb/v1/solicitudes/SOL-000001",
       "servicio": "SRV01",
       "estado": 404,
-      "latencia_ms": 3.0,
-      "creado": "2026-12-02T15:06:32",
+      "latencia_ms": 3.2,
+      "creado": "2026-12-02T18:42:29",
       "usuario": "41000002"
     },
     {
       "id": 10,
-      "correlacion": "COR-8964C5F829",
+      "correlacion": "COR-22CB5AD28A",
       "consumidor": "CON02",
       "metodo": "GET",
       "ruta": "/esb/v1/solicitudes",
       "servicio": "SRV01",
       "estado": 200,
-      "latencia_ms": 3.9,
-      "creado": "2026-12-02T15:06:32",
+      "latencia_ms": 4.1,
+      "creado": "2026-12-02T18:42:29",
       "usuario": "41000002"
     },
     {
       "id": 9,
-      "correlacion": "COR-CB6F652A99",
+      "correlacion": "COR-170B7EEF27",
       "consumidor": "CON01",
       "metodo": "GET",
       "ruta": "/esb/v1/solicitudes/SOL-000002",
       "servicio": "SRV01",
       "estado": 200,
-      "latencia_ms": 3.0,
-      "creado": "2026-12-02T15:06:32",
+      "latencia_ms": 3.4,
+      "creado": "2026-12-02T18:42:29",
       "usuario": "asesor1"
     },
     {
       "id": 8,
-      "correlacion": "COR-8292EC87DB",
+      "correlacion": "COR-2C26730F91",
       "consumidor": "CON01",
       "metodo": "POST",
       "ruta": "/esb/v1/desembolsos",
       "servicio": "SRV05",
       "estado": 201,
-      "latencia_ms": 29.8,
-      "creado": "2026-12-02T15:06:32",
+      "latencia_ms": 33.6,
+      "creado": "2026-12-02T18:42:29",
       "usuario": "asesor1"
     },
     {
       "id": 7,
-      "correlacion": "COR-79EBF91D3A",
+      "correlacion": "COR-52EC3DF5A3",
       "consumidor": "CON01",
       "metodo": "PATCH",
       "ruta": "/esb/v1/solicitudes/SOL-000002/estado",
       "servicio": "SRV01",
       "estado": 200,
-      "latencia_ms": 20.9,
-      "creado": "2026-12-02T15:06:32",
+      "latencia_ms": 18.5,
+      "creado": "2026-12-02T18:42:28",
       "usuario": "asesor1"
     },
     {
       "id": 6,
-      "correlacion": "COR-F5EE4C3DF0",
+      "correlacion": "COR-A49355A594",
       "consumidor": "CON02",
       "metodo": "POST",
       "ruta": "/esb/v1/solicitudes",
       "servicio": "SRV01",
       "estado": 201,
-      "latencia_ms": 27.5,
-      "creado": "2026-12-02T15:06:32",
+      "latencia_ms": 37.4,
+      "creado": "2026-12-02T18:42:28",
       "usuario": "41000002"
     },
     {
       "id": 5,
-      "correlacion": "COR-5C56494CBF",
+      "correlacion": "COR-F9C5774F18",
       "consumidor": "CON01",
       "metodo": "POST",
       "ruta": "/esb/v1/solicitudes",
       "servicio": "SRV01",
       "estado": 201,
-      "latencia_ms": 31.0,
-      "creado": "2026-12-02T15:06:32",
+      "latencia_ms": 39.7,
+      "creado": "2026-12-02T18:42:28",
       "usuario": "asesor1"
     },
     {
       "id": 4,
-      "correlacion": "COR-1F3B2F7993",
+      "correlacion": "COR-F49D176F4B",
       "consumidor": "CON02",
       "metodo": "POST",
       "ruta": "/esb/v1/productos/simulaciones",
       "servicio": "SRV04",
       "estado": 200,
-      "latencia_ms": 3.8,
-      "creado": "2026-12-02T15:06:32",
+      "latencia_ms": 3.6,
+      "creado": "2026-12-02T18:42:28",
       "usuario": "41000002"
     },
     {
       "id": 3,
-      "correlacion": "COR-4330414148",
+      "correlacion": "COR-A3030092B9",
       "consumidor": "CON02",
       "metodo": "POST",
       "ruta": "/esb/v1/auth/login",
       "servicio": "AUTH",
       "estado": 200,
       "latencia_ms": 0.0,
-      "creado": "2026-12-02T15:06:32",
+      "creado": "2026-12-02T18:42:28",
       "usuario": "41000002"
     },
     {
       "id": 2,
-      "correlacion": "COR-FCC976E623",
+      "correlacion": "COR-F1F86EA664",
       "consumidor": "CON01",
       "metodo": "POST",
       "ruta": "/esb/v1/productos/simulaciones",
       "servicio": "SRV04",
       "estado": 200,
-      "latencia_ms": 11.6,
-      "creado": "2026-12-02T15:06:32",
+      "latencia_ms": 19.3,
+      "creado": "2026-12-02T18:42:28",
       "usuario": "asesor1"
     },
     {
       "id": 1,
-      "correlacion": "COR-FE7DB7E8D6",
+      "correlacion": "COR-842A8EA0B9",
       "consumidor": "CON01",
       "metodo": "POST",
       "ruta": "/esb/v1/auth/login",
       "servicio": "AUTH",
       "estado": 200,
       "latencia_ms": 0.0,
-      "creado": "2026-12-02T15:06:31",
+      "creado": "2026-12-02T18:42:28",
       "usuario": "asesor1"
     }
   ],
   "eventos_negocio": [
     {
-      "id": 12,
-      "correlacion": "COR-1BDE0F63EF",
+      "id": 18,
+      "correlacion": "COR-9BD8418CA2",
       "usuario": "asesor1",
       "evento": "LEGADO_REINTENTO",
       "entidad": "legado",
       "entidad_id": "41000002",
       "detalle": "{\"intento\": 1, \"error\": \"soap:Server  Core en mantenimiento (falla inyectada)\"}",
-      "creado": "2026-12-02T15:06:32"
+      "creado": "2026-12-02T18:42:29"
     },
     {
-      "id": 11,
+      "id": 17,
       "correlacion": null,
       "usuario": "admin1",
       "evento": "ADMIN_INYECTA_FALLA_LEGADO",
       "entidad": "legado",
       "entidad_id": "core",
       "detalle": "{\"fallos\": 1}",
-      "creado": "2026-12-02T15:06:32"
+      "creado": "2026-12-02T18:42:29"
     },
     {
-      "id": 10,
-      "correlacion": "COR-4FD329BD4A",
+      "id": 16,
+      "correlacion": "COR-F757989138",
       "usuario": "admin1",
       "evento": "LOGIN_OK",
       "entidad": "usuario",
       "entidad_id": "admin1",
-      "detalle": "{\"rol\": \"admin\", \"consumidor\": \"CON01\"}",
-      "creado": "2026-12-02T15:06:32"
+      "detalle": "{\"rol\": \"admin\", \"consumidor\": \"CON01\", \"ip\": \"127.0.0.1\", \"agente\": \"python-httpx/0.29.0\"}",
+      "creado": "2026-12-02T18:42:29"
     },
     {
-      "id": 9,
-      "correlacion": "COR-0867F25B53",
+      "id": 15,
+      "correlacion": "COR-FCC31C65A8",
+      "usuario": "auditor1",
+      "evento": "ACCESO_DENEGADO",
+      "entidad": "ruta",
+      "entidad_id": "/esb/v1/solicitudes",
+      "detalle": "{\"metodo\": \"POST\", \"consumidor\": \"CON01\", \"motivo\": \"El rol auditor (CON01) no tiene permiso para POST en /solicitudes\"}",
+      "creado": "2026-12-02T18:42:29"
+    },
+    {
+      "id": 14,
+      "correlacion": "COR-138993A557",
       "usuario": "auditor1",
       "evento": "LOGIN_OK",
       "entidad": "usuario",
       "entidad_id": "auditor1",
-      "detalle": "{\"rol\": \"auditor\", \"consumidor\": \"CON01\"}",
-      "creado": "2026-12-02T15:06:32"
+      "detalle": "{\"rol\": \"auditor\", \"consumidor\": \"CON01\", \"ip\": \"127.0.0.1\", \"agente\": \"python-httpx/0.29.0\"}",
+      "creado": "2026-12-02T18:42:29"
+    },
+    {
+      "id": 13,
+      "correlacion": "COR-97379AEED7",
+      "usuario": "asesor1",
+      "evento": "ACCESO_DENEGADO",
+      "entidad": "ruta",
+      "entidad_id": "/esb/v1/auditoria/trazas",
+      "detalle": "{\"metodo\": \"GET\", \"consumidor\": \"CON01\", \"motivo\": \"Se requiere rol auditor o admin\"}",
+      "creado": "2026-12-02T18:42:29"
+    },
+    {
+      "id": 12,
+      "correlacion": "COR-A1A1CAACC0",
+      "usuario": null,
+      "evento": "ACCESO_NO_AUTENTICADO",
+      "entidad": "ruta",
+      "entidad_id": "/esb/v1/solicitudes",
+      "detalle": "{\"metodo\": \"GET\", \"consumidor\": \"CON01\", \"motivo\": \"Token de usuario requerido o inválido/expirado\"}",
+      "creado": "2026-12-02T18:42:29"
+    },
+    {
+      "id": 11,
+      "correlacion": "COR-5677513EE8",
+      "usuario": null,
+      "evento": "ACCESO_NO_AUTENTICADO",
+      "entidad": "ruta",
+      "entidad_id": "/esb/v1/solicitudes",
+      "detalle": "{\"metodo\": \"GET\", \"consumidor\": null, \"motivo\": \"API key inválida\"}",
+      "creado": "2026-12-02T18:42:29"
+    },
+    {
+      "id": 10,
+      "correlacion": "COR-0246EEB485",
+      "usuario": "41000002",
+      "evento": "ACCESO_DENEGADO",
+      "entidad": "ruta",
+      "entidad_id": "/esb/v1/clientes",
+      "detalle": "{\"metodo\": \"POST\", \"consumidor\": \"CON02\", \"motivo\": \"El rol socio (CON02) no tiene permiso para POST en /clientes\"}",
+      "creado": "2026-12-02T18:42:29"
+    },
+    {
+      "id": 9,
+      "correlacion": "COR-7E62C260CD",
+      "usuario": "41000002",
+      "evento": "ACCESO_DENEGADO",
+      "entidad": "ruta",
+      "entidad_id": "/esb/v1/riesgo/evaluaciones",
+      "detalle": "{\"metodo\": \"POST\", \"consumidor\": \"CON02\", \"motivo\": \"El rol socio (CON02) no tiene permiso para POST en /riesgo\"}",
+      "creado": "2026-12-02T18:42:29"
     },
     {
       "id": 8,
-      "correlacion": "COR-9325648A4C",
+      "correlacion": "COR-BD28EDB40C",
       "usuario": "asesor1",
       "evento": "SOLICITUD_REGISTRADA",
       "entidad": "solicitud",
       "entidad_id": "SOL-000003",
       "detalle": "{\"cliente\": \"CLI-0004\", \"monto\": 12000.0, \"canal\": \"ASESOR\", \"decision\": \"RECHAZADA\", \"score\": 531}",
-      "creado": "2026-12-02T15:06:32"
+      "creado": "2026-12-02T18:42:29"
     },
     {
       "id": 7,
-      "correlacion": "COR-8292EC87DB",
+      "correlacion": "COR-2C26730F91",
       "usuario": "asesor1",
       "evento": "SOLICITUD_CAMBIO_ESTADO",
       "entidad": "solicitud",
       "entidad_id": "SOL-000002",
       "detalle": "{\"de\": \"APROBADA\", \"a\": \"DESEMBOLSADA\", \"motivo\": \"Desembolso DES-000001\"}",
-      "creado": "2026-12-02T15:06:32"
+      "creado": "2026-12-02T18:42:29"
     },
     {
       "id": 6,
-      "correlacion": "COR-8292EC87DB",
+      "correlacion": "COR-2C26730F91",
       "usuario": "asesor1",
       "evento": "DESEMBOLSO_EJECUTADO",
       "entidad": "desembolso",
       "entidad_id": "DES-000001",
-      "detalle": "{\"solicitud\": \"SOL-000002\", \"monto\": 30000.0, \"operacion\": \"OP-BD317E0F\"}",
-      "creado": "2026-12-02T15:06:32"
+      "detalle": "{\"solicitud\": \"SOL-000002\", \"monto\": 30000.0, \"operacion\": \"OP-6568521E\"}",
+      "creado": "2026-12-02T18:42:29"
     },
     {
       "id": 5,
-      "correlacion": "COR-79EBF91D3A",
+      "correlacion": "COR-52EC3DF5A3",
       "usuario": "asesor1",
       "evento": "SOLICITUD_CAMBIO_ESTADO",
       "entidad": "solicitud",
       "entidad_id": "SOL-000002",
       "detalle": "{\"de\": \"EN_COMITE\", \"a\": \"APROBADA\", \"motivo\": \"Aprobado por comité\"}",
-      "creado": "2026-12-02T15:06:32"
+      "creado": "2026-12-02T18:42:28"
     },
     {
       "id": 4,
-      "correlacion": "COR-F5EE4C3DF0",
+      "correlacion": "COR-A49355A594",
       "usuario": "41000002",
       "evento": "SOLICITUD_REGISTRADA",
       "entidad": "solicitud",
       "entidad_id": "SOL-000002",
       "detalle": "{\"cliente\": \"CLI-0002\", \"monto\": 30000.0, \"canal\": \"DIGITAL\", \"decision\": \"EN_COMITE\", \"score\": 720}",
-      "creado": "2026-12-02T15:06:32"
+      "creado": "2026-12-02T18:42:28"
     },
     {
       "id": 3,
-      "correlacion": "COR-5C56494CBF",
+      "correlacion": "COR-F9C5774F18",
       "usuario": "asesor1",
       "evento": "SOLICITUD_REGISTRADA",
       "entidad": "solicitud",
       "entidad_id": "SOL-000001",
       "detalle": "{\"cliente\": \"CLI-0001\", \"monto\": 8000.0, \"canal\": \"ASESOR\", \"decision\": \"APROBADA\", \"score\": 780}",
-      "creado": "2026-12-02T15:06:32"
+      "creado": "2026-12-02T18:42:28"
     },
     {
       "id": 2,
-      "correlacion": "COR-4330414148",
+      "correlacion": "COR-A3030092B9",
       "usuario": "41000002",
       "evento": "LOGIN_OK",
       "entidad": "usuario",
       "entidad_id": "41000002",
-      "detalle": "{\"rol\": \"socio\", \"consumidor\": \"CON02\"}",
-      "creado": "2026-12-02T15:06:32"
+      "detalle": "{\"rol\": \"socio\", \"consumidor\": \"CON02\", \"ip\": \"127.0.0.1\", \"agente\": \"python-httpx/0.29.0\"}",
+      "creado": "2026-12-02T18:42:28"
     },
     {
       "id": 1,
-      "correlacion": "COR-FE7DB7E8D6",
+      "correlacion": "COR-842A8EA0B9",
       "usuario": "asesor1",
       "evento": "LOGIN_OK",
       "entidad": "usuario",
       "entidad_id": "asesor1",
-      "detalle": "{\"rol\": \"asesor\", \"consumidor\": \"CON01\"}",
-      "creado": "2026-12-02T15:06:31"
+      "detalle": "{\"rol\": \"asesor\", \"consumidor\": \"CON01\", \"ip\": \"127.0.0.1\", \"agente\": \"python-httpx/0.29.0\"}",
+      "creado": "2026-12-02T18:42:28"
     }
   ]
 }

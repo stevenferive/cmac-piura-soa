@@ -1,5 +1,5 @@
 import { ClienteESB } from "./api.js";
-import { h, soles, fecha, sello, limpiar, aviso, svg } from "./ui.js";
+import { h, soles, fecha, sello, limpiar, aviso, svg, medidorClave } from "./ui.js";
 import { montarBitacora } from "./bitacora.js";
 const api = new ClienteESB("CON02");
 const raiz = document.getElementById("raiz");
@@ -16,7 +16,17 @@ function entrada() {
     h("label", { for: "u" }, "DNI"), u, h("label", { for: "c" }, "Clave"), c, h("button", { class: "btn", type: "submit" }, "Entrar"), err);
   raiz.append(h("main", { class: "entrada" }, h("h1", {}, "Mi Caja"), h("p", { class: "etq" }, "Canal digital del socio · CON02"), h("p", { class: "lema" }, "Pide, mira y sigue tu crédito desde el teléfono."), f,
     h("h2", {}, "Socios de demostración"), h("div", { class: "demo" }, DEMO.map(([us, cl, n, d]) => h("button", { type: "button", onclick: () => { u.value = us; c.value = cl; f.requestSubmit(); } }, h("b", {}, n), h("small", {}, `DNI ${us} — ${d}`)))),
-    h("p", { class: "pequeno" }, "Prototipo académico (UTP · Arquitectura Orientada al Servicio). Datos ficticios. Servidor: ", h("span", { class: "num" }, api.base || location.origin), ". ", h("a", { href: "#/ajustes", onclick: (e) => { e.preventDefault(); ajustesSinSesion(); } }, "Cambiar servidor"))));
+    h("button", { class: "enlace", type: "button", id: "crear", onclick: crearCuenta }, "¿Primera vez? Crear cuenta"), h("p", { class: "pequeno" }, "Prototipo académico (UTP · Arquitectura Orientada al Servicio). Datos ficticios. Servidor: ", h("span", { class: "num" }, api.base || location.origin), ". ", h("a", { href: "#/ajustes", onclick: (e) => { e.preventDefault(); ajustesSinSesion(); } }, "Cambiar servidor"))));
+}
+function crearCuenta() {
+  const d = h("input", { id: "rd", inputmode: "numeric", maxlength: 8, placeholder: "8 dígitos", autocomplete: "username" }), c = h("input", { id: "rc", type: "password", autocomplete: "new-password" }), c2 = h("input", { id: "rc2", type: "password", autocomplete: "new-password" }), err = h("p", { class: "err", role: "alert" });
+  limpiar(raiz).append(h("main", { class: "entrada" }, h("h1", {}, "Crear cuenta"), h("p", { class: "pequeno" }, "Tu DNI debe estar en el maestro de socios. Para la demostración, prueba con 41000003 o 41000006."),
+    h("label", { for: "rd" }, "DNI"), d, h("label", { for: "rc" }, "Clave"), c, medidorClave(c), h("label", { for: "rc2" }, "Repite la clave"), c2,
+    h("button", { class: "btn", type: "button", id: "reg", onclick: async () => { err.textContent = ""; if (c.value !== c2.value) return err.textContent = "Las claves no coinciden";
+      const r = await api.llamar("POST", "/auth/registro", { dni: d.value.trim(), clave: c.value }, { auth: false });
+      if (!r.ok) return err.textContent = (r.status === 0 ? "Sin conexión con el ESB." : errMsg(r)) + (r.data.incumple ? ": " + r.data.incumple.join(", ") : "");
+      const l = await api.entrar(d.value.trim(), c.value); aviso("Cuenta creada"); if (l.ok) { location.hash = "#/inicio"; render(); } else entrada(); } }, "Crear cuenta"), err,
+    h("button", { class: "enlace", type: "button", onclick: entrada }, "Ya tengo cuenta")));
 }
 function ajustesSinSesion() {
   const i = h("input", { id: "b", value: api.base, placeholder: "https://mi-servicio.onrender.com", inputmode: "url" });

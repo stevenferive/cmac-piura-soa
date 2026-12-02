@@ -4,6 +4,7 @@ import pathlib
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
+from fastapi.responses import RedirectResponse
 from shared import bus, audit, security
 from legacy.core_bancario import app as legacy_app
 from esb import adaptador_legado
@@ -48,6 +49,9 @@ async def cabeceras(request: Request, call_next):
     if request.url.path.startswith(("/asesores", "/app")):
         r.headers["Content-Security-Policy"] = "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self' https: http://localhost:* http://10.0.2.2:*; base-uri 'none'; frame-ancestors 'none'"
     return r
+@app.get("/", include_in_schema=False)
+def raiz(): return RedirectResponse("/inicio/")
+app.mount("/inicio", StaticFiles(directory=pathlib.Path(__file__).resolve().parent / "static", html=True), name="inicio")
 app.mount("/srv", services)
 app.mount("/legacy", legacy_app)          # servicios publicados bajo /srv (docs en /srv/docs)
 bus.set_app(services); gateway.set_services(services); adaptador_legado.set_app(legacy_app)
