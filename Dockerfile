@@ -3,8 +3,8 @@ FROM python:3.12-slim
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 RUN useradd -m -u 10001 soa
 WORKDIR /srv/app
-COPY ServiciosSOA/requirements.txt ServiciosSOA/requirements.txt
-RUN pip install --no-cache-dir -r ServiciosSOA/requirements.txt
+COPY ServiciosSOA/requirements.txt ServiciosSOA/requirements-postgres.txt ServiciosSOA/
+RUN pip install --no-cache-dir -r ServiciosSOA/requirements-postgres.txt
 COPY ServiciosSOA ServiciosSOA
 COPY CanalAsesoresNegocios/public CanalAsesoresNegocios/public
 COPY CanalDigitalCliente/public CanalDigitalCliente/public

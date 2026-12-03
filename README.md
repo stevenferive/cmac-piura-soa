@@ -7,6 +7,8 @@ Curso Arquitectura Orientada al Servicio · UTP 2026 · Steven Febre Rivera (U20
 | 2 | `CanalDigitalCliente/` | CON02 · app móvil «Mi Caja» (PWA + Android/Capacitor) | http://127.0.0.1:8000/app/ |
 | 3 | `ServiciosSOA/` | ESB-CMAC + SRV01–SRV06 + core legado SOAP simulado + BD | http://127.0.0.1:8000 (`/docs`, `/srv/docs`, `/legacy/wsdl`) |
 
+> **Profesor/a:** lea primero `LEEME_PROFESOR.md` (3 pasos para ejecutar, sin instalar bases de datos).
+
 ## Arranque rápido (3 comandos)
 ```bash
 cd ServiciosSOA
@@ -21,7 +23,7 @@ Abra `/asesores/` y `/app/`, entre con un usuario de demostración (botones en l
 * Auditoría: trazas técnicas (incluye 401/403/429) + eventos de negocio con usuario y correlationId; endpoints protegidos por rol; KPI p50/p95.
 * Catálogo de servicios (registro tipo UDDI) y **core legado SOAP/XML** con WSDL, adaptador JSON↔XML, reintento con espera creciente, degradación controlada y bloqueo XXE.
 * Límite de tasa, bloqueo de intentos de login, CORS por lista blanca, cabeceras de seguridad, CSP en los portales.
-* Base de datos con dos motores: SQLite (por defecto) y PostgreSQL (`DATABASE_URL`).
+* Base de datos con dos motores: SQLite (por defecto) y PostgreSQL (`DATABASE_URL`; requiere `pip install -r requirements-postgres.txt`).
 * Dockerfile, `docker-compose.yml` (con PostgreSQL) y `render.yaml`.
 * Registro de cuenta con política de contraseña, pantallas de Seguridad y de Base de datos (solo lectura, claves enmascaradas), eventos de acceso (`LOGIN_*`, `ACCESO_DENEGADO`, `USUARIO_REGISTRADO`).
 * Paleta azul/celeste propia, página de inicio en `/`, carga de 150 solicitudes (`scripts/cargar_datos_demo.py`), respaldo (`scripts/backup.py`) y workflow para compilar el APK en GitHub.
@@ -34,6 +36,6 @@ Abra `/asesores/` y `/app/`, entre con un usuario de demostración (botones en l
 | PostgreSQL (`DATABASE_URL`) | Código escrito; **no probado** (no había servidor PostgreSQL en el entorno de desarrollo) |
 | Docker / docker-compose / Render | Archivos escritos; **no construidos ni desplegados** aquí |
 | APK Android (Capacitor) | Proyecto configurado; **no compilado** (sin Android SDK). La PWA sí está verificada |
-| Informe y PPT (`docs/`) | Son de la versión anterior: aún declaran como pendientes cosas que ya se cerraron (ver GUIA, sección 7) |
+| Informe y PPT (`docs/`) | **Actualizados** a esta versión (23 casos, 44 pruebas, JWT, auditoría, legado, capturas); marcan igualmente lo no verificado |
 
 **Para correr y demostrar en su PC: `docs/GUIA_LOCAL_PC.md`** · Despliegue: `docs/GUIA_Implementacion_Despliegue_Integracion.md` · Alineación a normas: `docs/ALINEACION_ISO.md`.
