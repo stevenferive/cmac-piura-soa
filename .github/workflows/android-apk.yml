@@ -3,6 +3,9 @@
 name: Compilar APK (Mi Caja)
 on:
   workflow_dispatch: {}
+  push:
+    branches: [final-soa-v2]
+    paths: ['CanalDigitalCliente/**', '.github/workflows/android-apk.yml']
 jobs:
   apk:
     runs-on: ubuntu-latest
