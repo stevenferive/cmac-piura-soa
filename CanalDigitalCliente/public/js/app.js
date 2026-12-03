@@ -1,6 +1,9 @@
 import { ClienteESB } from "./api.js";
 import { h, soles, fecha, sello, limpiar, aviso, svg, medidorClave } from "./ui.js";
 import { montarBitacora } from "./bitacora.js";
+import { montarChat } from "./chat.js";
+const abrirChat = () => { const f = document.getElementById("chat-fab"); if (f) f.click(); };
+const irAccion = (a) => { if (a.ir === "#afiliacion") afiliacion(); else if (a.ir) { if (!api.token) return aviso("Inicia sesión para continuar"); location.hash = a.ir; } };
 const api = new ClienteESB("CON02");
 const raiz = document.getElementById("raiz");
 const DEMO = [["41000001", "Socio#0001", "Rosa Maribel Cruz Ato", "socia al día, buen historial"], ["41000002", "Socio#0002", "Bodega Don Lucho E.I.R.L.", "Mype con dos créditos vigentes"], ["41000004", "Socio#0004", "Julio César Mego Yarlequé", "ingreso bajo: verá un rechazo por riesgo"]];
@@ -16,17 +19,33 @@ function entrada() {
     h("label", { for: "u" }, "DNI"), u, h("label", { for: "c" }, "Clave"), c, h("button", { class: "btn", type: "submit" }, "Entrar"), err);
   raiz.append(h("main", { class: "entrada" }, h("h1", {}, "Mi Caja"), h("p", { class: "etq" }, "Canal digital del socio · CON02"), h("p", { class: "lema" }, "Pide, mira y sigue tu crédito desde el teléfono."), f,
     h("h2", {}, "Socios de demostración"), h("div", { class: "demo" }, DEMO.map(([us, cl, n, d]) => h("button", { type: "button", onclick: () => { u.value = us; c.value = cl; f.requestSubmit(); } }, h("b", {}, n), h("small", {}, `DNI ${us} — ${d}`)))),
-    h("button", { class: "enlace", type: "button", id: "crear", onclick: crearCuenta }, "¿Primera vez? Crear cuenta"), h("p", { class: "pequeno" }, "Prototipo académico (UTP · Arquitectura Orientada al Servicio). Datos ficticios. Servidor: ", h("span", { class: "num" }, api.base || location.origin), ". ", h("a", { href: "#/ajustes", onclick: (e) => { e.preventDefault(); ajustesSinSesion(); } }, "Cambiar servidor"))));
+    h("button", { class: "enlace", type: "button", id: "crear", onclick: crearCuenta }, "¿Ya eres socio y es tu primera vez? Crear cuenta"), h("button", { class: "btn sec", type: "button", id: "afil", onclick: () => afiliacion() }, "Aún no soy socio: solicitar afiliación"), h("p", { class: "pequeno" }, "Prototipo académico (UTP · Arquitectura Orientada al Servicio). Datos ficticios. Servidor: ", h("span", { class: "num" }, api.base || location.origin), ". ", h("a", { href: "#/ajustes", onclick: (e) => { e.preventDefault(); ajustesSinSesion(); } }, "Cambiar servidor"))));
 }
-function crearCuenta() {
-  const d = h("input", { id: "rd", inputmode: "numeric", maxlength: 8, placeholder: "8 dígitos", autocomplete: "username" }), c = h("input", { id: "rc", type: "password", autocomplete: "new-password" }), c2 = h("input", { id: "rc2", type: "password", autocomplete: "new-password" }), err = h("p", { class: "err", role: "alert" });
-  limpiar(raiz).append(h("main", { class: "entrada" }, h("h1", {}, "Crear cuenta"), h("p", { class: "pequeno" }, "Tu DNI debe estar en el maestro de socios. Para la demostración, prueba con 41000003 o 41000006."),
+function crearCuenta(dniInicial = "") {
+  const d = h("input", { id: "rd", inputmode: "numeric", maxlength: 8, placeholder: "8 dígitos", autocomplete: "username", value: typeof dniInicial === "string" ? dniInicial : "" }), c = h("input", { id: "rc", type: "password", autocomplete: "new-password" }), c2 = h("input", { id: "rc2", type: "password", autocomplete: "new-password" }), err = h("p", { class: "err", role: "alert" });
+  limpiar(raiz).append(h("main", { class: "entrada" }, h("h1", {}, "Crear cuenta"), h("p", { class: "pequeno" }, "Tu DNI debe estar en el maestro de socios. Si aún no eres socio, solicita tu afiliación y un asesor la aprobará. (Demostración: 41000003 o 41000006 ya son socios.)"), h("button", { class: "btn sec", type: "button", onclick: () => afiliacion(typeof dniInicial === "string" ? dniInicial : "") }, "Aún no soy socio: solicitar afiliación"),
     h("label", { for: "rd" }, "DNI"), d, h("label", { for: "rc" }, "Clave"), c, medidorClave(c), h("label", { for: "rc2" }, "Repite la clave"), c2,
     h("button", { class: "btn", type: "button", id: "reg", onclick: async () => { err.textContent = ""; if (c.value !== c2.value) return err.textContent = "Las claves no coinciden";
       const r = await api.llamar("POST", "/auth/registro", { dni: d.value.trim(), clave: c.value }, { auth: false });
       if (!r.ok) return err.textContent = (r.status === 0 ? "Sin conexión con el ESB." : errMsg(r)) + (r.data.incumple ? ": " + r.data.incumple.join(", ") : "");
       const l = await api.entrar(d.value.trim(), c.value); aviso("Cuenta creada"); if (l.ok) { location.hash = "#/inicio"; render(); } else entrada(); } }, "Crear cuenta"), err,
     h("button", { class: "enlace", type: "button", onclick: entrada }, "Ya tengo cuenta")));
+}
+
+/* ---------- afiliacion de una persona nueva (queda pendiente hasta que un asesor la apruebe) ---------- */
+function afiliacion(dni0 = "") {
+  const f = { dni: h("input", { id: "ad", inputmode: "numeric", maxlength: 8, placeholder: "8 dígitos", value: dni0 }), nombre: h("input", { id: "an", autocomplete: "name", placeholder: "Nombres y apellidos" }), ing: h("input", { id: "ai", type: "number", inputmode: "numeric", min: 100, placeholder: "Ej. 2500" }),
+    ciu: h("input", { id: "ac", placeholder: "Piura", value: "Piura" }), tel: h("input", { id: "at", inputmode: "numeric", maxlength: 9, placeholder: "9 dígitos (opcional)" }) };
+  const err = h("p", { class: "err", role: "alert" }), est = h("div", { id: "afil-estado" });
+  const ver = async () => { const d = f.dni.value.trim(); const r = await api.llamar("GET", "/afiliaciones/" + d, undefined, { auth: false }); limpiar(est);
+    if (!r.ok) return est.append(h("p", { class: "err" }, errMsg(r)));
+    const e = r.data.estado, caja = h("div", { class: "hoja" }, h("div", { class: "etq" }, "Estado de tu solicitud"), h("h2", {}, sello(e === "SOCIO" ? "APROBADA" : e)), h("p", {}, e === "PENDIENTE" ? "Un asesor la está revisando. Vuelve a consultar en un momento." : e === "RECHAZADA" ? "Motivo: " + (r.data.motivo || "—") : "¡Ya eres socio! Crea tu cuenta con una clave segura."));
+    if (e === "APROBADA" || e === "SOCIO") caja.append(h("button", { class: "btn", type: "button", onclick: () => crearCuenta(d) }, "Crear mi cuenta")); est.append(caja); };
+  limpiar(raiz).append(h("main", { class: "entrada" }, h("h1", {}, "Quiero ser socio"), h("p", { class: "pequeno" }, "Completa tus datos. Tu solicitud queda pendiente hasta que un asesor de la caja la apruebe; después podrás crear tu cuenta."),
+    h("label", { for: "ad" }, "DNI"), f.dni, h("label", { for: "an" }, "Nombre completo"), f.nombre, h("label", { for: "ai" }, "Ingreso mensual (S/)"), f.ing, h("label", { for: "ac" }, "Ciudad"), f.ciu, h("label", { for: "at" }, "Teléfono"), f.tel,
+    h("button", { class: "btn", type: "button", id: "afil-enviar", onclick: async () => { err.textContent = ""; const r = await api.llamar("POST", "/afiliaciones", { dni: f.dni.value.trim(), nombre: f.nombre.value, ingresoMensual: +f.ing.value, ciudad: f.ciu.value, telefono: f.tel.value.trim() }, { auth: false });
+      if (!r.ok) return err.textContent = errMsg(r); aviso(r.data.mensaje); ver(); } }, "Enviar solicitud"), err,
+    h("button", { class: "btn sec", type: "button", onclick: ver }, "Consultar el estado con mi DNI"), est, h("button", { class: "enlace", type: "button", onclick: entrada }, "Volver")));
 }
 function ajustesSinSesion() {
   const i = h("input", { id: "b", value: api.base, placeholder: "https://mi-servicio.onrender.com", inputmode: "url" });
@@ -37,6 +56,7 @@ function ajustesSinSesion() {
 const TABS = [["inicio", "Inicio"], ["pedir", "Solicitar"], ["mis", "Mis créditos"], ["ajustes", "Ajustes"]];
 function marco() {
   limpiar(raiz); cuerpo = h("main", { id: "cuerpo", tabindex: "-1" });
+  montarChat(api, { alAccion: irAccion });
   raiz.append(h("div", { class: "app" }, h("header", { class: "bar" }, h("b", {}, "Mi Caja"), h("small", {}, "CON02"), h("button", { class: "mini", type: "button", id: "bit-btn", onclick: alternarBitacora }, "Bitácora")), cuerpo,
     h("nav", { class: "tabs", "aria-label": "Principal" }, TABS.map(([k, t]) => h("a", { href: "#/" + k, dataset: { k } }, ic({ inicio: "inicio", pedir: "pedir", mis: "lista", ajustes: "ajustes" }[k]), t)))));
 }
@@ -47,6 +67,7 @@ function alternarBitacora() {
   const dest = h("div"); hojaBit.append(dest); const fake = { base: api.base, key: api.key, alRegistrar: (fn) => { bitDatos.forEach(fn); api.alRegistrar(fn); } }; montarBitacora(dest, fake);
 }
 async function render() {
+  montarChat(api, { alAccion: irAccion });
   if (!api.token) return entrada();
   if (!document.querySelector(".app")) marco();
   const ruta = (location.hash || "#/inicio").split("/")[1] || "inicio", id = (location.hash || "").split("/")[2];
@@ -64,7 +85,7 @@ async function inicio() {
   const ult = ss.ok ? ss.data[0] : null;
   limpiar(cuerpo).append(h("h1", {}, "Hola, " + u.nombre.split(" ")[0]), h("p", { class: "etq" }, "DNI " + u.usuario), bloque,
     ult ? h("a", { class: "hoja sol", href: "#/sol/" + ult.solicitudId }, h("div", { class: "etq" }, "Tu último pedido"), h("div", { class: "arr" }, h("span", { class: "m" }, soles(ult.monto)), sello(ult.estado)), h("small", {}, `${ult.producto} · ${ult.plazoMeses} cuotas de ${soles(ult.cuota)}`)) : h("div", { class: "vacio" }, "Aún no has pedido un crédito."),
-    h("a", { class: "btn", href: "#/pedir" }, "Quiero un crédito"));
+    h("div", { class: "etq" }, "Atajos"), h("div", { class: "atajos" }, h("a", { href: "#/pedir" }, ic("pedir"), "Pedir crédito"), h("a", { href: "#/mis" }, ic("lista"), "Mis créditos"), h("button", { type: "button", onclick: abrirChat }, ic("inicio"), "Asistente"), h("a", { href: "#/ajustes" }, ic("ajustes"), "Ajustes")));
 }
 /* ---------- solicitar ---------- */
 async function pedir() {

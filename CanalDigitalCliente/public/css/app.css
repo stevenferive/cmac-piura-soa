@@ -44,3 +44,16 @@ a.btn{text-decoration:none;text-align:center}
 .reglas{list-style:none;margin:.4rem 0 0;padding:0;font-size:.85rem}.reglas li::before{content:"○ ";color:var(--tinta2)}.reglas li.ok::before{content:"● ";color:var(--verde)}.reglas li.ok{color:var(--verde)}
 .contador{font:600 .85rem var(--mono);color:var(--tinta2);text-align:right}.fuerza{height:6px;background:var(--papel2);margin-top:.3rem}.fuerza i{display:block;height:100%;background:var(--rojo)}.fuerza i.m{background:var(--ambar)}.fuerza i.f{background:var(--verde)}
 .enlace{background:none;border:0;color:var(--acento);text-decoration:underline;padding:.5rem 0;min-height:44px;font-size:.95rem}
+
+/* polish: tarjeta principal, atajos y asistente */
+.hoja:first-of-type .saldo{color:var(--tinta)}
+.atajos{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin:.5rem 0 1rem}
+.atajos a,.atajos button{display:flex;flex-direction:column;align-items:flex-start;gap:.4rem;background:var(--hoja);border:1px solid var(--linea);border-bottom:3px solid var(--celeste);padding:.8rem;text-decoration:none;color:var(--tinta);font-weight:600;min-height:78px;border-radius:2px;text-align:left}
+.atajos svg{width:26px;height:26px;stroke:var(--acento);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.chat-fab{position:fixed;right:14px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:30;background:var(--acento);color:#fff;border:0;border-radius:26px;padding:.7rem 1.1rem;font-weight:600;box-shadow:0 3px 10px rgba(15,39,71,.35)}
+.chat{position:fixed;left:0;right:0;bottom:0;z-index:31;margin:0 auto;max-width:520px;height:72dvh;background:var(--hoja);border-top:3px solid var(--celeste);display:none;flex-direction:column;box-shadow:0 -6px 24px rgba(15,39,71,.3)}
+.chat.abierto{display:flex}.chat header{background:var(--tinta);color:#fff;padding:.7rem 1rem;display:flex;justify-content:space-between;align-items:center}.chat header button{background:none;border:0;color:#fff;font-size:1.5rem;min-height:36px}
+.chat-hist{flex:1;overflow:auto;padding:.8rem;display:flex;flex-direction:column;gap:.5rem;background:var(--papel)}
+.burbuja{max-width:88%;padding:.55rem .75rem;font-size:.92rem;line-height:1.35;white-space:pre-wrap;border-radius:2px}.burbuja.bot{background:var(--hoja);border:1px solid var(--linea);align-self:flex-start}.burbuja.yo{background:var(--acento);color:#fff;align-self:flex-end}
+.chat-chips{display:flex;flex-wrap:wrap;gap:.4rem;padding:.5rem .8rem;border-top:1px solid var(--linea)}.chip{background:#e3effa;border:1px solid #9fc2e6;color:var(--acento);border-radius:16px;padding:.3rem .7rem;font-size:.82rem;min-height:34px;width:auto}.chip.acc{display:block;margin-top:.4rem;background:var(--acento);color:#fff}
+.chat form{display:flex;gap:.4rem;padding:.6rem;border-top:1px solid var(--linea)}.chat form input{flex:1;min-width:0}.chat form .btn{width:auto;margin:0;padding:.5rem 1rem}

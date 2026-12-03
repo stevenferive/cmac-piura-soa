@@ -156,7 +156,7 @@ async def admin_permisos(request: Request):
     filas.append({"ruta": "/esb/v1/auditoria/* y /admin/*", "servicio": "ESB", "asesor": [], "auditor": ["GET"], "admin": ["GET", "POST"], "socio": [], "transformaciones_socio": []})
     return _sobre(True, filas, {"consumidor": con}, 200)
 DOMINIOS = [("Core de negocio (simulado)", "Datos que en producción vivirían en el core de la entidad", [("cli_clientes", "cliente_id"), ("prd_productos", "codigo"), ("sol_solicitudes", "creado"), ("rsk_evaluaciones", "creado"), ("des_desembolsos", "creado"), ("ntf_notificaciones", "creado")]),
-            ("Identidad y acceso (plataforma web y app)", "Cuentas, roles y claves con hash", [("seg_usuarios", "usuario")]),
+            ("Identidad y acceso (plataforma web y app)", "Cuentas, roles y claves con hash", [("seg_usuarios", "usuario"), ("seg_afiliaciones", "creado")]),
             ("Administración y auditoría", "Trazas técnicas del ESB y eventos de negocio", [("aud_operaciones", "id"), ("aud_eventos", "id")])]
 @router.get("/admin/bd/resumen")
 async def admin_bd(request: Request):

@@ -165,3 +165,25 @@ def test_permisos_y_eventos_de_denegacion(client, tok):
     ev = client.get(E + "/auditoria/eventos?limit=300", headers=tok["auditor"]).json()["data"]
     den = next(e for e in ev if e["evento"] == "ACCESO_DENEGADO" and e["usuario"] == "41000001"); assert "riesgo" in den["entidad_id"] and "POST" in den["detalle"]
     p = client.get(E + "/admin/permisos", headers=tok["auditor"]).json()["data"]; assert any(f["ruta"].endswith("/riesgo") and f["socio"] == [] for f in p)
+def test_afiliacion_flujo_completo(client, tok):
+    from esb import gateway, extras
+    gateway.lim_login.reiniciar(); extras.lim_afi.reiniciar()
+    h2 = {"X-Api-Key": K2}
+    r = client.post(E + "/afiliaciones", json={"dni": "72087241", "nombre": "Steven Febre Rivera", "ingresoMensual": 3500, "telefono": "987654321"}, headers=h2); assert r.status_code == 201, r.text
+    aid = r.json()["data"]["afiliacionId"]
+    assert client.post(E + "/auth/registro", json={"dni": "72087241", "clave": "Nueva#Clave2026"}, headers=h2).status_code == 404       # aun no es socio
+    assert client.get(E + "/afiliaciones/72087241", headers=h2).json()["data"]["estado"] == "PENDIENTE"
+    assert client.get(E + "/admin/afiliaciones", headers=h2).status_code == 401
+    assert client.post(E + f"/admin/afiliaciones/{aid}/resolver", json={"aprobar": True}, headers={"X-Api-Key": K1, **tok["auditor"]}).status_code == 403
+    ok = client.post(E + f"/admin/afiliaciones/{aid}/resolver", json={"aprobar": True}, headers={"X-Api-Key": K1, **tok["asesor"]}); assert ok.status_code == 200 and ok.json()["data"]["clienteId"].startswith("CLI-")
+    assert client.post(E + "/auth/registro", json={"dni": "72087241", "clave": "Nueva#Clave2026"}, headers=h2).status_code == 201           # ahora si puede crear cuenta
+    assert client.post(E + f"/admin/afiliaciones/{aid}/resolver", json={"aprobar": False}, headers={"X-Api-Key": K1, **tok["asesor"]}).status_code == 409
+def test_monitor_en_vivo(client, tok):
+    r = client.get(E + "/admin/monitor", headers={"X-Api-Key": K1, **tok["asesor"]}); assert r.status_code == 200
+    d = r.json()["data"]; assert {s["codigo"] for s in d["servicios"]} >= {"SRV01", "SRV06", "LEG01"} and d["entorno"]["motorBD"] and d["enlaces"]
+    assert client.get(E + "/admin/monitor", headers={"X-Api-Key": K2, **tok["socio1"]}).status_code == 403
+def test_asistente_virtual(client, tok):
+    h2 = {"X-Api-Key": K2}
+    r = client.post(E + "/asistente", json={"mensaje": "simular 8000 soles a 24 meses"}, headers=h2); assert r.status_code == 200 and "426" in r.json()["data"]["respuesta"]
+    assert "Créditos" in client.post(E + "/asistente", json={"mensaje": "qué créditos tienen"}, headers=h2).json()["data"]["respuesta"]
+    assert client.post(E + "/asistente", json={"mensaje": "hola"}).status_code == 401

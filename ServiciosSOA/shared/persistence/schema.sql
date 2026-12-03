@@ -30,3 +30,6 @@ CREATE TABLE IF NOT EXISTS seg_usuarios(
 CREATE TABLE IF NOT EXISTS aud_eventos(
   id INTEGER PRIMARY KEY AUTOINCREMENT, correlacion TEXT, usuario TEXT, evento TEXT NOT NULL, entidad TEXT,
   entidad_id TEXT, detalle TEXT, creado TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS seg_afiliaciones(
+  afiliacion_id TEXT PRIMARY KEY, dni TEXT NOT NULL, nombre TEXT NOT NULL, ciudad TEXT, telefono TEXT, ingreso_mensual REAL NOT NULL,
+  estado TEXT NOT NULL DEFAULT 'PENDIENTE', motivo TEXT, cliente_id TEXT, resuelto_por TEXT, creado TEXT NOT NULL, resuelto TEXT);

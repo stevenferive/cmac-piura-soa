@@ -9,7 +9,7 @@ from shared import bus, audit, security
 from legacy.core_bancario import app as legacy_app
 from esb import adaptador_legado
 from shared.persistence import db, seed
-from esb import gateway
+from esb import gateway, extras
 from services.solicitudes_credito.router import router as r1
 from services.clientes_socios.router import router as r2
 from services.evaluacion_riesgo.router import router as r3
@@ -37,6 +37,7 @@ services.add_middleware(ContextoAuditoria)
 @services.get("/health")
 def health(): return {"estado": "UP", "servicios": ["SRV01","SRV02","SRV03","SRV04","SRV05","SRV06"], "bd": db.MOTOR}
 app = FastAPI(title="ESB-CMAC + Servicios SOA", version="1.0")
+app.include_router(extras.router)      # antes del gateway: las rutas fijas deben ir antes del comodin /{prefijo}
 app.include_router(gateway.router)
 CORS = [o for o in os.environ.get("SOA_CORS_ORIGINS", "http://localhost:8000,http://127.0.0.1:8000,http://localhost,https://localhost,capacitor://localhost").split(",") if o]
 app.add_middleware(CORSMiddleware, allow_origins=CORS, allow_methods=["GET", "POST", "PATCH", "OPTIONS"],
@@ -62,6 +63,7 @@ def health_esb(): return {"estado": "UP", "esb": "ESB-CMAC", "bd": db.MOTOR}
 def _init():
     if security.secreto_por_defecto(): print("[AVISO] SOA_JWT_SECRET no definido: usando secreto de desarrollo. NO usar en produccion.")
     if os.environ.get("SOA_RESET", "0") == "1" or not db.existe(): seed.load()
+    else: db.asegurar_esquema()
 
 for ruta, carpeta in (("/asesores", "CanalAsesoresNegocios/public"), ("/app", "CanalDigitalCliente/public")):
     if (RAIZ / carpeta).exists(): app.mount(ruta, StaticFiles(directory=RAIZ / carpeta, html=True), name=ruta.strip("/"))

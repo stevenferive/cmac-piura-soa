@@ -44,7 +44,7 @@ def _schema():
     s = pathlib.Path(__file__).with_name("schema.sql").read_text(encoding="utf-8")
     if PG: s = s.replace("INTEGER PRIMARY KEY AUTOINCREMENT", "SERIAL PRIMARY KEY").replace(" REAL", " DOUBLE PRECISION")
     return s
-TABLAS = ["aud_eventos", "aud_operaciones", "ntf_notificaciones", "des_desembolsos", "rsk_evaluaciones", "sol_solicitudes",
+TABLAS = ["seg_afiliaciones", "aud_eventos", "aud_operaciones", "ntf_notificaciones", "des_desembolsos", "rsk_evaluaciones", "sol_solicitudes",
           "prd_productos", "seg_usuarios", "cli_clientes"]
 def init(reset=False):
     if PG:
@@ -61,3 +61,12 @@ def existe():
         try: return bool(run("SELECT 1 AS x FROM information_schema.tables WHERE table_name='cli_clientes'"))
         except Exception: return False
     return os.path.exists(DB_PATH)
+
+def asegurar_esquema():
+    """Crea las tablas que falten (CREATE IF NOT EXISTS) sin borrar datos: permite actualizar una BD ya existente."""
+    if PG:
+        with _pg() as c:
+            for stmt in [x.strip() for x in _schema().split(";") if x.strip()]: c.execute(stmt)
+            c.commit()
+    else:
+        c = conn(); c.executescript(_schema()); c.commit(); c.close()

@@ -1,6 +1,7 @@
 import { ClienteESB } from "./api.js";
 import { h, soles, fecha, sello, limpiar, aviso, barras, medidorClave } from "./ui.js";
 import { montarBitacora } from "./bitacora.js";
+import { montarChat } from "./chat.js";
 const api = new ClienteESB("CON01");
 const raiz = document.getElementById("raiz");
 const DEMO = [["asesor1", "Asesor#2026", "Asesora de negocios", "registra solicitudes, simula, desembolsa"], ["comite1", "Comite#2026", "Comité de créditos", "decide solicitudes en comité"],
@@ -8,7 +9,7 @@ const DEMO = [["asesor1", "Asesor#2026", "Asesora de negocios", "registra solici
 const TRANS = { EN_COMITE: ["APROBADA", "OBSERVADA", "RECHAZADA"], OBSERVADA: ["APROBADA", "RECHAZADA", "ANULADA"], APROBADA: ["DESEMBOLSADA", "ANULADA"], REGISTRADA: ["ANULADA"] };
 const puede = (...roles) => api.usuario && roles.includes(api.usuario.rol);
 const errMsg = (r) => (r.data && (r.data.mensaje || (typeof r.data.detail === "string" ? r.data.detail : r.data.detail && (r.data.detail.mensaje || JSON.stringify(r.data.detail))))) || "Error " + r.status;
-let vista, bit;
+let vista, bit, timer = null;
 api.alVencer = () => { aviso("La sesión venció. Ingrese nuevamente.", "error"); location.hash = ""; render(); };
 /* ---------- acceso ---------- */
 function pantallaAcceso() {
@@ -22,7 +23,7 @@ function pantallaAcceso() {
       h("div", { class: "demo-users" }, DEMO.map(([us, cl, n, d]) => h("button", { type: "button", onclick: () => { u.value = us; c.value = cl; f.requestSubmit(); } }, h("b", {}, n), h("small", {}, `${us} — ${d}`)))))));
 }
 /* ---------- marco ---------- */
-const NAV = [["#/solicitudes", "Bandeja de solicitudes", ["asesor", "auditor", "admin"]], ["#/nueva", "Nueva solicitud", ["asesor", "admin"]], ["#/socios", "Socios y legado", ["asesor", "auditor", "admin"]],
+const NAV = [["#/monitor", "Monitor en vivo", ["asesor", "auditor", "admin"]], ["#/solicitudes", "Bandeja de solicitudes", ["asesor", "auditor", "admin"]], ["#/afiliaciones", "Afiliaciones de socios", ["asesor", "auditor", "admin"]], ["#/nueva", "Nueva solicitud", ["asesor", "admin"]], ["#/socios", "Socios y legado", ["asesor", "auditor", "admin"]],
   ["#/catalogo", "Catálogo de servicios", ["asesor", "auditor", "admin"]], ["#/auditoria", "Auditoría y KPI", ["auditor", "admin"]],
   ["#/seguridad", "Seguridad y accesos", ["auditor", "admin"]], ["#/basedatos", "Base de datos", ["auditor", "admin"]]];
 function marco() {
@@ -32,18 +33,67 @@ function marco() {
     h("a", { href: "#", onclick: (e) => { e.preventDefault(); pie.classList.toggle("cerrado"); } }, "Mostrar/ocultar bitácora"));
   raiz.append(h("div", { class: "marco" }, h("header", { class: "cabecera" }, h("div", { class: "marca" }, "Mesa de Créditos", h("small", {}, "Canal de Asesores · CON01")),
     h("div", { class: "quien" }, h("b", {}, api.usuario.nombre), `${api.usuario.rol} · ${api.usuario.usuario}`)), nav, vista, pie));
-  bit = pie; montarBitacora(pie, api);
+  bit = pie; montarBitacora(pie, api); montarChat(api, { titulo: "Asistente de la mesa", alAccion: (a) => { if (a.ir && a.ir.startsWith("#/solicitar")) location.hash = "#/nueva"; } });
 }
 async function render() {
   if (!api.token) { limpiar(raiz); return pantallaAcceso(); }
   if (!document.querySelector(".marco")) marco();
+  if (timer) { clearInterval(timer); timer = null; }
   const [, ruta = "solicitudes", id] = (location.hash || "#/solicitudes").split("/");
   document.querySelectorAll(".riel a[data-href]").forEach(a => a.dataset.href === "#/" + ruta ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   limpiar(vista).append(h("p", { class: "vacio" }, "Cargando…"));
-  const mapa = { solicitudes: id ? detalle : bandeja, nueva, socios: id ? socio : socios, catalogo, auditoria, seguridad, basedatos };
+  const mapa = { monitor, servicio, afiliaciones, solicitudes: id ? detalle : bandeja, nueva, socios: id ? socio : socios, catalogo, auditoria, seguridad, basedatos };
   try { await (mapa[ruta] || bandeja)(id); } catch (e) { limpiar(vista).append(h("p", { class: "error-linea" }, "Error inesperado: " + e.message)); }
 }
 const cab = (t, sub, ...acc) => h("header", {}, h("div", {}, h("h1", {}, t), sub ? h("p", {}, sub) : null), h("div", { class: "acciones" }, acc));
+
+/* ---------- monitor en vivo ---------- */
+const ESTADO_SVC = { ACTIVO: "ok", DEGRADADO: "warn", CAIDO: "bad" };
+const dur = (s) => s < 60 ? s + " s" : s < 3600 ? Math.floor(s / 60) + " min" : Math.floor(s / 3600) + " h " + Math.floor(s % 3600 / 60) + " min";
+async function monitor() {
+  const cont = h("div"); let pausa = false; const estado = h("span", { class: "vivo" }, "● en vivo");
+  const pintar = async () => { const r = await api.get("/admin/monitor"); if (!r.ok) { limpiar(cont).append(h("p", { class: "error-linea" }, errMsg(r))); return; }
+    const d = r.data, e = d.entorno, g = d.global;
+    limpiar(cont).append(
+      h("div", { class: "kpis" }, h("div", { class: "kpi" }, h("b", {}, g.peticiones), h("span", {}, "peticiones registradas")), h("div", { class: "kpi" }, h("b", {}, g.exitoPct == null ? "—" : g.exitoPct + " %"), h("span", {}, "tasa de éxito (< 400)")),
+        h("div", { class: "kpi" }, h("b", {}, g.ultimoMinuto), h("span", {}, "peticiones en el último minuto")), h("div", { class: "kpi" }, h("b", {}, g.socios), h("span", {}, "socios en la base")),
+        h("a", { class: "kpi enlace-kpi", href: "#/afiliaciones" }, h("b", {}, g.afiliacionesPendientes), h("span", {}, "afiliaciones por aprobar →"))),
+      h("section", { class: "hoja" }, h("h2", {}, "Servicios del ESB (clic en uno para ver sus trazas)"), h("div", { class: "svc-rejilla" }, d.servicios.map(s => h("a", { class: "svc " + ESTADO_SVC[s.estado], href: "#/servicio/" + s.codigo },
+        h("div", { class: "svc-cab" }, h("b", {}, s.codigo), h("span", { class: "luz" }, s.estado)), h("div", { class: "svc-nom" }, s.nombre),
+        h("dl", {}, h("dt", {}, "Peticiones"), h("dd", {}, s.peticiones + " (" + s.ultimoMinuto + " /min)"), h("dt", {}, "Éxito"), h("dd", {}, s.exitoPct == null ? "—" : s.exitoPct + " %"), h("dt", {}, "p50 / p95"), h("dd", {}, (s.p50Ms ?? "—") + " / " + (s.p95Ms ?? "—") + " ms"),
+          h("dt", {}, "Sonda"), h("dd", {}, s.sondaMs == null ? "—" : s.sondaMs + " ms"), h("dt", {}, s.filasTabla == null ? "Origen" : "Filas"), h("dd", {}, s.filasTabla == null ? "SOAP/XML" : s.filasTabla)))))),
+      h("div", { class: "dos" },
+        h("section", { class: "hoja" }, h("h2", {}, "Entorno donde corre"), h("dl", { class: "ficha" }, h("dt", {}, "Plataforma"), h("dd", {}, e.plataforma + (e.servicioRender ? " · " + e.servicioRender : "")), h("dt", {}, "Commit"), h("dd", { class: "num" }, e.commit || "—"),
+          h("dt", {}, "Base de datos"), h("dd", {}, e.motorBD + " · " + e.bdLatenciaMs + " ms"), h("dt", {}, "Python"), h("dd", { class: "num" }, e.python), h("dt", {}, "Activo desde hace"), h("dd", {}, dur(e.activoDesdeS)), h("dt", {}, "Hora del servidor"), h("dd", {}, fecha(e.hora)))),
+        h("section", { class: "hoja" }, h("h2", {}, "Accesos directos al backend"), h("p", {}, "Se abren en otra pestaña."), h("ul", { class: "enlaces" }, d.enlaces.map(l => h("li", {}, h("a", { href: l.url, target: "_blank", rel: "noopener" }, l.texto), h("small", {}, l.url)))))),
+      h("section", { class: "hoja" }, h("h2", {}, "Peticiones que entran al backend (últimas 15)"), h("table", {}, h("thead", {}, h("tr", {}, ["Hora", "Usuario", "Operación", "Servicio", "HTTP", "ms"].map(t => h("th", {}, t)))),
+        h("tbody", d.recientes.map(t => h("tr", { onclick: () => location.hash = "#/servicio/" + t.servicio }, h("td", {}, fecha(t.creado)), h("td", {}, t.usuario || "—"), h("td", { class: "n" }, `${t.metodo} ${t.ruta.replace("/esb/v1", "")}`), h("td", {}, h("a", { href: "#/servicio/" + t.servicio }, t.servicio)),
+          h("td", { class: "n " + (t.estado >= 500 ? "bad" : t.estado >= 400 ? "warn" : "") }, t.estado), h("td", { class: "n" }, t.latencia_ms)))))),
+      h("section", { class: "hoja" }, h("h2", {}, "Eventos de negocio y seguridad recientes"), h("table", {}, h("thead", {}, h("tr", {}, ["Hora", "Evento", "Usuario", "Entidad"].map(t => h("th", {}, t)))),
+        h("tbody", d.eventos.map(x => h("tr", {}, h("td", {}, fecha(x.creado)), h("td", {}, x.evento), h("td", {}, x.usuario || "—"), h("td", { class: "n" }, x.entidad_id || "—")))))));
+  };
+  limpiar(vista).append(cab("Monitor en vivo", "Estado real de cada servicio, tasa de éxito y peticiones que entran al backend. Se actualiza cada 3 segundos.", estado,
+    h("button", { class: "btn sec", type: "button", onclick: (ev) => { pausa = !pausa; ev.currentTarget.textContent = pausa ? "Reanudar" : "Pausar"; estado.textContent = pausa ? "❚❚ en pausa" : "● en vivo"; estado.classList.toggle("pausa", pausa); } }, "Pausar")), cont);
+  await pintar(); timer = setInterval(() => { if (!pausa && document.getElementById("vista") && location.hash.startsWith("#/monitor")) pintar(); }, 3000);
+}
+async function servicio(id) {
+  const r = await api.get("/admin/trazas?servicio=" + encodeURIComponent(id) + "&limit=80"); if (!r.ok) return limpiar(vista).append(cab("Sin acceso", errMsg(r)));
+  const n = r.data.length, ok = r.data.filter(t => t.estado < 400).length;
+  limpiar(vista).append(cab("Servicio " + id, `${n} trazas recientes · ${n ? Math.round(100 * ok / n) : 0} % con éxito`, h("a", { class: "btn sec", href: "#/monitor" }, "← Monitor"), h("a", { class: "btn sec", href: "/srv/docs", target: "_blank", rel: "noopener" }, "Swagger de servicios")),
+    h("div", { class: "hoja" }, n ? h("table", {}, h("thead", {}, h("tr", {}, ["Hora", "Correlación", "Consumidor", "Usuario", "Operación", "HTTP", "ms"].map(t => h("th", {}, t)))),
+      h("tbody", r.data.map(t => h("tr", {}, h("td", {}, fecha(t.creado)), h("td", { class: "n" }, t.correlacion), h("td", {}, t.consumidor), h("td", {}, t.usuario || "—"), h("td", { class: "n" }, `${t.metodo} ${t.ruta.replace("/esb/v1", "")}`), h("td", { class: "n" }, t.estado), h("td", { class: "n" }, t.latencia_ms))))) : h("p", { class: "vacio" }, "Este servicio aún no recibió peticiones.")));
+}
+/* ---------- afiliaciones de socios ---------- */
+async function afiliaciones() {
+  const r = await api.get("/admin/afiliaciones"); if (!r.ok) return limpiar(vista).append(h("p", { class: "error-linea" }, errMsg(r)));
+  const resolver = async (a, aprobar) => { const x = await api.post(`/admin/afiliaciones/${a.afiliacion_id}/resolver`, { aprobar, motivo: aprobar ? "Documentos verificados" : "No cumple requisitos" }); aviso(x.ok ? (aprobar ? `Aprobada: socio ${x.data.clienteId}` : "Solicitud rechazada") : errMsg(x), x.ok ? "info" : "error"); render(); };
+  const pend = r.data.filter(a => a.estado === "PENDIENTE").length;
+  limpiar(vista).append(cab("Afiliaciones de socios", `${pend} pendientes · una persona se afilia desde la app y un asesor la aprueba; recién ahí puede crear su cuenta`, h("button", { class: "btn sec", type: "button", onclick: render }, "Actualizar")),
+    h("div", { class: "hoja" }, r.data.length ? h("table", {}, h("thead", {}, h("tr", {}, ["Solicitud", "DNI", "Nombre", "Ciudad", "Ingreso", "Estado", "Socio", "Acción"].map((t, i) => h("th", { class: i === 4 ? "n" : "" }, t)))),
+      h("tbody", r.data.map(a => h("tr", {}, h("td", { class: "n" }, a.afiliacion_id), h("td", { class: "n" }, a.dni), h("td", {}, a.nombre), h("td", {}, a.ciudad || "—"), h("td", { class: "n" }, soles(a.ingreso_mensual)), h("td", {}, sello(a.estado)), h("td", { class: "n" }, a.cliente_id || "—"),
+        h("td", {}, a.estado === "PENDIENTE" && puede("asesor", "admin") ? [h("button", { class: "mini", type: "button", onclick: () => resolver(a, true) }, "Aprobar"), h("button", { class: "mini", type: "button", onclick: () => resolver(a, false) }, "Rechazar")] : (a.resuelto_por || "—"))))))
+      : h("p", { class: "vacio" }, "Aún no hay solicitudes. Pide la afiliación desde la app (Crear cuenta → Solicitar afiliación).")));
+}
 /* ---------- bandeja ---------- */
 async function bandeja() {
   const r = await api.get("/solicitudes"); if (!r.ok) return limpiar(vista).append(h("p", { class: "error-linea" }, errMsg(r)));

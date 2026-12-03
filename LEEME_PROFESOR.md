@@ -35,3 +35,8 @@ Para ver el sistema con volumen: con el servidor corriendo, en otra ventana `pyt
 * Para reiniciar los datos: variable de entorno `SOA_RESET=1` o borrar `ServiciosSOA/*.db`.
 
 Nota de honestidad: PostgreSQL, Docker y el APK están escritos pero no se verificaron en el entorno de desarrollo; todo lo demás se ejecuta como se describe arriba.
+
+## Novedades v4
+- Portal (admin1): **Monitor en vivo** (servicios, legado, % de éxito, trazas con enlaces), **Afiliaciones** (aprobar/rechazar), asistente virtual.
+- App "Mi Caja": botón *Aún no soy socio: solicitar afiliación* → queda PENDIENTE → un asesor/admin la aprueba en el portal → la persona crea su cuenta.
+- El servidor escucha en 0.0.0.0:8000: desde el celular (misma Wi-Fi) use http://IP-DE-LA-PC:8000/app/ (la IP sale de `ipconfig`).
