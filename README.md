@@ -17,6 +17,14 @@ uvicorn main:app --port 8000        # crea la BD SQLite con datos ficticios si n
 ```
 Abra `/asesores/` y `/app/`, entre con un usuario de demostración (botones en la pantalla de acceso) y abra la **bitácora de integración**.
 
+## Novedades v4
+* **Monitor en vivo** (portal, rol admin): servicios SRV01–SRV06, estado del core legado, % de éxito y trazas recientes con enlaces.
+* **Afiliaciones:** una persona nueva solicita ser socio desde la app «Mi Caja»; queda PENDIENTE hasta que un asesor/admin la aprueba; luego crea su cuenta.
+* **Asistente virtual** (chat) en el portal y en la app.
+* El servidor escucha en `0.0.0.0:8000` para abrir la app desde el celular en la misma Wi-Fi (`http://IP-DE-LA-PC:8000/app/`).
+* Demo: `admin1/Admin#2026`, `asesor1/Asesor#2026`, `auditor1/Auditor#2026`, socio `41000001/Socio#0001`.
+* Pendiente de verificar: PostgreSQL en Render, build de Docker, instalación del APK en un teléfono real.
+
 ## Qué hay de nuevo en esta versión (todo verificado)
 * Autenticación en dos capas: API key de aplicación + JWT de usuario (HS256, claves PBKDF2); roles asesor / auditor / admin / socio.
 * El `clienteId` del socio sale **del token**, no de un header; aislamiento por socio en solicitudes, desembolsos y notificaciones.
@@ -27,7 +35,7 @@ Abra `/asesores/` y `/app/`, entre con un usuario de demostración (botones en l
 * Dockerfile, `docker-compose.yml` (con PostgreSQL) y `render.yaml`.
 * Registro de cuenta con política de contraseña, pantallas de Seguridad y de Base de datos (solo lectura, claves enmascaradas), eventos de acceso (`LOGIN_*`, `ACCESO_DENEGADO`, `USUARIO_REGISTRADO`).
 * Paleta azul/celeste propia, página de inicio en `/`, carga de 150 solicitudes (`scripts/cargar_datos_demo.py`), respaldo (`scripts/backup.py`) y workflow para compilar el APK en GitHub.
-* 44 pruebas automáticas (`pytest`), evidencia de flujo 23/23 y benchmark regenerados.
+* 47 pruebas automáticas (`pytest`), evidencia de flujo 23/23 y benchmark regenerados.
 
 ## Verificado y no verificado (honestidad ante todo)
 | Elemento | Estado |
